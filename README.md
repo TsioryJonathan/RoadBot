@@ -1,30 +1,77 @@
 # RoadBot
 
-Answer a short survey, get career suggestions, then follow a step-by-step roadmap to get there.
+Orientation et reconversion : un questionnaire, quatre pistes personnalisées et un parcours sauvegardé avec suivi de progression. Six parcours sont aussi consultables sans compte.
 
-Live: <https://roadbot-one.vercel.app>
+Next.js 16 · React 19 · TypeScript · Tailwind 4 · Prisma 7 / PostgreSQL · Better Auth · Lenis / GSAP.
 
-## How it works
+## Démarrage
 
-1. Students and professionals answer a survey.
-2. An LLM (through OpenRouter) turns the answers into career suggestions.
-3. Each career comes with a roadmap: ordered steps, saved to your account. Six ready-made roadmaps are included (full-stack, cybersecurity, UX/UI design, marketing, cooking, medicine).
-
-## Stack
-
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, Prisma 7 with PostgreSQL, Better Auth (GitHub sign-in).
-
-## Run
+Node.js 22.12+ et PostgreSQL sont nécessaires.
 
 ```bash
 npm install
-cp .env.example .env   # or create .env with the variables below
-npx prisma migrate dev
+cp .env.example .env
+# Renseigner DATABASE_URL, BETTER_AUTH_SECRET et au moins une clé IA.
+npx prisma migrate deploy
 npm run dev
 ```
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub sign-in |
-| `OPENROUTER_API_KEY` | LLM calls |
+`BETTER_AUTH_SECRET` doit contenir au moins 32 caractères aléatoires (`openssl rand -base64 32`). Définir `BETTER_AUTH_URL` avec l’URL réelle du site en production. L’authentification e-mail / mot de passe fonctionne sans GitHub ; le bouton GitHub apparaît uniquement si ses deux variables sont renseignées.
+
+## Providers IA et rotation
+
+Configuration recommandée : services gratuits en premier, DeepSeek en dernier recours.
+
+```dotenv
+AI_PROVIDER_PRIORITY="gemini,groq,deepseek"
+GEMINI_API_KEYS="google-key-1,google-key-2"
+GROQ_API_KEYS="groq-key-1,groq-key-2"
+DEEPSEEK_API_KEYS="deepseek-key-1,deepseek-key-2"
+GEMINI_MODEL="gemini-3.5-flash-lite"
+GROQ_MODEL="openai/gpt-oss-20b"
+DEEPSEEK_MODEL="deepseek-flash"
+AI_MAX_OUTPUT_TOKENS="3600"
+```
+
+- La priorité se lit de gauche à droite. Un provider sans clé est ignoré. Les espaces et doublons dans les listes sont supprimés ; un nom inconnu provoque une erreur de configuration.
+- Après un **429**, la clé est mise en pause selon `Retry-After` (60 secondes par défaut). L’appel passe à la clé suivante puis au provider suivant si nécessaire. La prochaine requête conserve la priorité des providers gratuits.
+- Les clés invalides (401/403) sont mises en pause cinq minutes. Les erreurs serveur peuvent basculer vers une autre clé. Une erreur de modèle ou de paramètres passe au provider suivant ; les timeouts et réponses invalides aussi, sans payer une deuxième génération avec une autre clé du même provider.
+- Maximum 12 tentatives, 18 secondes par tentative et 50 secondes au total. Aucune clé ni réponse personnelle n’est journalisée.
+- Les variables historiques au singulier (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`) restent reconnues. `GOOGLE_API_KEYS` est un alias de `GEMINI_API_KEYS`.
+- OpenRouter reste disponible si `openrouter` est ajouté à la priorité, via `OPENROUTER_API_KEYS` et `OPENROUTER_MODEL` (`openrouter/free` par défaut).
+
+**Mode exclusivement gratuit :** utiliser `AI_PROVIDER_PRIORITY="gemini,groq"`. Une clé DeepSeek présente dans l’environnement ne sera alors jamais utilisée.
+
+La gratuité dépend du palier du compte et des quotas : [Google AI Studio](https://aistudio.google.com/docs/pricing) et [Groq](https://console.groq.com/docs/rate-limits). Utiliser des projets Google sans facturation et le palier gratuit Groq pour éviter les dépenses chez ces providers. Plusieurs clés d’un même projet peuvent partager le même quota ; la rotation ne supprime pas cette limite. DeepSeek est payant, et le code ne connaît pas le solde disponible : contrôler le crédit dans sa console. Aucun appel réel n’est nécessaire pour exécuter les tests.
+
+Les modèles sont remplaçables par variables d’environnement. Références : [modèles Gemini](https://aistudio.google.com/docs/models), [modèles Groq](https://console.groq.com/docs/models), [modèles DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/).
+
+## Coût des tokens et fiabilité
+
+Une génération fournit les quatre métiers **et leurs étapes** : enregistrer un parcours ne déclenche aucun autre appel IA. Le prompt est compact, les sorties bornées et le raisonnement réduit. Le résultat est validé côté serveur avant enregistrement (champs, étapes, ressources HTTPS).
+
+Les analyses identiques sont réutilisées depuis PostgreSQL, séparément pour chaque compte. Les générations simultanées identiques sont regroupées dans un même processus ; les nouveaux profils sont limités à cinq par heure et par utilisateur. Le questionnaire reste rempli après une erreur et permet de réessayer. Les réponses ne sont pas conservées dans le stockage du navigateur ; le genre n’est pas transmis à l’IA.
+
+Les pauses des clés et les requêtes en cours sont en mémoire : elles se réinitialisent au redémarrage et ne sont pas partagées entre instances. Le cache d’analyses est partagé via PostgreSQL. Pour une forte charge sur plusieurs instances, ajouter un verrou et une limitation distribués. La limite horaire s’appuie sur les analyses réussies ; elle ne constitue pas un plafond de facturation global.
+
+Les parcours appartiennent à leur compte ; les API vérifient la session et la propriété pour chaque lecture ou modification. La suppression d’un compte supprime ses analyses et parcours via les relations PostgreSQL.
+
+## Interface et performance
+
+Palette graphite / safran, Cabinet Grotesk et Satoshi servis localement depuis Fontshare. Accueil avec relief CSS, révélations GSAP et défilement Lenis chargés séparément. Les animations respectent `prefers-reduced-motion` et libèrent leurs écouteurs lors du démontage. Les parcours publics sont rendus côté serveur et prégénérés, sans charger un graphe interactif pour lire les étapes.
+
+Le questionnaire conserve la dernière réponse dans l’état du formulaire avant soumission, interdit les choix vides et affiche les erreurs. Les résultats peuvent être enregistrés sans duplication ; la progression est persistante et les suppressions demandent confirmation dans l’interface.
+
+## Vérification et production
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+# Sur la base cible, avant le lancement de la nouvelle version :
+npm run db:deploy
+npm start
+```
+
+Les tests du routeur IA simulent les providers : aucun token n’est consommé. Les vérifications de bout en bout réelles demandent une base PostgreSQL migrée et les variables du service. Ne jamais préfixer les clés IA avec `NEXT_PUBLIC_` ni les committer.

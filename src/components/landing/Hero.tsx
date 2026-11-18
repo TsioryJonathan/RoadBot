@@ -1,56 +1,75 @@
-"use client";
-
-import Image from "next/image";
-import { Button } from "../ui/button";
-import assets from "../../../public/images/assets";
-import { BackgroundBeams } from "../ui/background-beams";
-
+import Link from "next/link";
+import { ArrowUpRight, ArrowRight, Check, CornerDownRight } from "lucide-react";
 export default function Hero() {
   return (
-    <section
-      id="hero"
-      className="w-full min-h-screen flex flex-col md:flex-row items-center justify-between px-8 md:px-16 py-16  text-[var(--color-foreground)]"
-    >
-      {/* Optional BackgroundBeams can stay if you want subtle effect */}
-      <BackgroundBeams className="-z-1"/>
-
-      {/* Left Content */}
-      <div className="flex-1 flex flex-col gap-4 md:gap-6">
-        <h1 className="text-3xl md:text-5xl font-bold leading-snug">
-          Crée ton{" "}
-          <span className="text-[var(--color-primary)]">
-            roadmap personnalisé
-          </span>{" "}
-          vers ton métier idéal
-        </h1>
-
-        <p className="text-md md:text-lg text-[var(--color-text-secondary)] max-w-md">
-          Quelques réponses suffisent et RoadBot génère un roadmap clair pour te guider pas à pas.
+    <section className="hero shell" id="hero">
+      <div className="hero-copy">
+        <p className="eyebrow">
+          <span className="tiny-route">↗</span> TON AVENIR, À TA FAÇON
         </p>
-
-        <div className="flex flex-wrap gap-4 mt-2">
-          <Button
-            variant="default"
-            className="bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white transition-colors duration-300 px-5 py-2"
-          >
-            Générer mon roadmap
-          </Button>
-          <Button
-            variant="default"
-            className="bg-[var(--color-bg-secondary)] hover:bg-[var(--color-primary)] text-white transition-colors duration-300 px-5 py-2"
-          >
-            Découvrir les top métiers
-          </Button>
+        <h1>
+          Trouve ta voie.
+          <br />
+          <span>Trace la suite.</span>
+        </h1>
+        <p className="hero-description">
+          Tes envies méritent un vrai plan. Découvre les métiers qui te
+          ressemblent et les étapes pour y arriver.
+        </p>
+        <div className="hero-actions">
+          <Link href="/dashboard/roadmap/new" className="button">
+            Construire mon parcours <ArrowUpRight size={19} />
+          </Link>
+          <a className="text-link" href="#top-careers">
+            Explorer les métiers <ArrowRight size={17} />
+          </a>
         </div>
       </div>
-
-      {/* Right Content - Mock Roadmap */}
-      <div className="flex-1 mt-10 md:mt-0 flex justify-center items-center">
-        <Image
-          src={assets.hero}
-          alt="Mock roadmap Cybersecurity"
-          className="w-full max-w-lg object-contain rounded-xl shadow-lg"
-        />
+      <div
+        className="hero-art"
+        role="img"
+        aria-label="Un parcours en relief, des premiers pas jusqu’à ton futur métier"
+      >
+        <div className="art-grid" />
+        <div className="route-sculpture">
+          <div className="sculpture-line line-a" />
+          <div className="sculpture-line line-b" />
+          <div className="sculpture-line line-c" />
+          <div className="route-block block-one">
+            <span className="block-top">
+              <CornerDownRight size={38} />
+            </span>
+            <span className="block-front" />
+            <span className="block-side" />
+          </div>
+          <div className="route-block block-two">
+            <span className="block-top">
+              <Check size={36} />
+            </span>
+            <span className="block-front" />
+            <span className="block-side" />
+          </div>
+          <div className="route-block block-three">
+            <span className="block-top">
+              <ArrowUpRight size={64} />
+            </span>
+            <span className="block-front" />
+            <span className="block-side" />
+          </div>
+          <span className="art-label art-label-one">Tes premiers pas</span>
+          <span className="art-label art-label-two">
+            Les bonnes compétences
+          </span>
+          <span className="art-label art-label-three">Ta prochaine étape</span>
+        </div>
+        <div className="art-caption">
+          <span>Un cap. Des étapes. Ton rythme.</span>
+          <ArrowUpRight size={18} />
+        </div>
+      </div>
+      <div className="hero-foot">
+        <span>Études, premier emploi ou nouveau départ.</span>
+        <span>Il n’y a pas qu’une seule bonne voie.</span>
       </div>
     </section>
   );

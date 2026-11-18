@@ -23,6 +23,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  analyses      SurveyAnalysis[]
+  plans         SavedPlan[]
 
   username        String?
   displayUsername String?
@@ -136,3 +138,27 @@ enum ResourceType {
   DOCUMENTATION
 }
 
+
+model SurveyAnalysis {
+  id          String   @id @default(uuid())
+  userId      String
+  fingerprint String
+  jsonData    Json
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, fingerprint])
+  @@index([userId, createdAt])
+}
+
+model SavedPlan {
+  id          String   @id @default(uuid())
+  userId      String
+  sourceId    String
+  title       String
+  career      Json
+  completed   Int[]    @default([])
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, sourceId])
+  @@index([userId, createdAt])
+}

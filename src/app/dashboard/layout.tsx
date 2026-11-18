@@ -1,36 +1,67 @@
 "use client";
-
-import DashboardHeader from "@/components/dashboard/DashboardHeader";
-import Sidebar from "@/components/dashboard/Sidebar";
-import { useSession } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
-import React, { Suspense, useEffect } from "react";
-
-function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { LogOut, Loader2 } from "lucide-react";
+import { signOut, useSession } from "@/lib/auth-client";
+import Brand from "@/components/common/Brand";
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { data: session, isPending } = useSession();
-
+  const router = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
-    if (!isPending && !session?.user) {
-      router.push("/login");
-    }
-  }, [isPending, session, router]);
-
-  if (isPending)
-    return <p className="text-center mt-8 text-white">Loading...</p>;
-  if (!session?.user)
-    return <p className="text-center mt-8 text-white">Redirecting...</p>;
-
+    if (!isPending && !session) router.replace("/login");
+  }, [session, isPending, router]);
+  if (!session)
+    return (
+      <main id="main-content" className="loading-panel" role="status">
+        <Loader2 className="animate-spin" />
+        <p>
+          {isPending
+            ? "Ouverture de ton espace…"
+            : "Redirection vers la connexion…"}
+        </p>
+      </main>
+    );
   return (
-    <div className="min-w-screen min-h-screen bg-background">
-      <DashboardHeader
-        name={session.user.username || session.user.name}
-        image={session.user.image || "https://avatar.iran.liara.run/public"}
-      />
-      <Sidebar />
-      <main className="pl-[20vw] pt-20"> {children}</main>
-    </div>
+    <>
+      <header className="workspace-header">
+        <Brand />
+        <nav aria-label="Ton espace">
+          <Link
+            href="/dashboard/my-roadmaps"
+            aria-current={pathname.includes("my-roadmaps") ? "page" : undefined}
+          >
+            Mes parcours
+          </Link>
+          <Link
+            href="/dashboard/roadmap/new"
+            aria-current={pathname.includes("/new") ? "page" : undefined}
+          >
+            Nouveau parcours
+          </Link>
+          <Link href="/#top-careers">Explorer les métiers</Link>
+        </nav>
+        <div className="workspace-user">
+          <span>{session.user.name}</span>
+          <button
+            aria-label="Se déconnecter"
+            onClick={async () => {
+              await signOut();
+              router.replace("/login");
+            }}
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
+      </header>
+      <main id="main-content" className="workspace">
+        {children}
+      </main>
+    </>
   );
 }
-
-export default DashboardLayout;

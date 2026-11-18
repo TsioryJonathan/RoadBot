@@ -1,14 +1,7 @@
 // fullstack.ts
 import { Node, Edge } from "@xyflow/react";
 import { CareerAbout } from "./cybersecurity";
-import {
-  FaHtml5,
-  FaCss3Alt,
-  FaJs,
-  FaReact,
-  FaNode,
-  FaServer,
-} from "react-icons/fa";
+import { FaHtml5, FaJs, FaReact, FaNode, FaServer } from "react-icons/fa";
 
 export const fullstackAbout: CareerAbout = {
   id: 2,

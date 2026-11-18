@@ -1,80 +1,115 @@
-"use client";
-
-import React, { useState } from "react";
-import {
-  ReactFlow,
-  Background,
-  BackgroundVariant,
-  Controls,
-  Node,
-  Edge,
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
-
-import CustomNode from "@/components/roadmap/CustomNode";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, BookOpen, Clock } from "lucide-react";
+import Navbar from "@/components/common/Navbar";
 import { roadmaps } from "@/data/roadmaps";
-import { useParams } from "next/navigation";
-import AboutTheJobSection from "@/components/roadmap/AboutTheJobSection";
-
-const nodeTypes = {
-  roadmapNode: CustomNode,
-};
-
-export default function RoadmapPage() {
-  const params = useParams();
-  const roadmap = roadmaps[params.slug as keyof typeof roadmaps];
-
-  const [nodes, setNodes] = useState<Node[]>(roadmap?.nodes ?? []);
-  const [edges, setEdges] = useState<Edge[]>(roadmap?.edges ?? []);
-
-  if (!roadmap) {
-    return (
-      <div className="flex items-center justify-center h-[500px] text-muted-foreground">
-        Roadmap introuvable
-      </div>
-    );
-  }
-
+type Props = { params: Promise<{ slug: string }> };
+function find(slug: string) {
+  return Object.hasOwn(roadmaps, slug)
+    ? roadmaps[slug as keyof typeof roadmaps]
+    : null;
+}
+export function generateStaticParams() {
+  return Object.keys(roadmaps).map((slug) => ({ slug }));
+}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const roadmap = find((await params).slug);
+  return { title: roadmap?.about.title || "Parcours introuvable" };
+}
+export default async function RoadmapPage({ params }: Props) {
+  const roadmap = find((await params).slug);
+  if (!roadmap) notFound();
   return (
-    <div className="w-full min-h-screen bg-gradient-to-b from-gray-900 via-gray-950 to-gray-900 px-6 md:px-16 py-10 text-white pt-20 overflow-x-hidden">
-      {/* Section About */}
-      <div className="max-w-5xl mx-auto mb-16">
-        <AboutTheJobSection about={roadmap.about} />
-      </div>
-
-      {/* Titre Roadmap */}
-      <h1 className="text-5xl md:text-6xl font-extrabold text-center mb-10 text-gradient bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-        ROADMAP
-      </h1>
-
-      {/* Roadmap Graph */}
-      <div className="w-full h-[500px] rounded-xl bg-[var(--color-card)] shadow-xl overflow-hidden">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          fitView
-          fitViewOptions={{ padding: 0.3 }}
-          minZoom={0.4}
-          maxZoom={1.5}
-        >
-          <Background
-            variant={BackgroundVariant.Lines}
-            gap={40}
-            size={1}
-            color="rgba(255,255,255,0.1)"
-          />
-          <Controls className="roadmap-controls" />
-        </ReactFlow>
-      </div>
-
-      {/* Footer / Notes */}
-      <div className="max-w-3xl mx-auto mt-12 text-center text-gray-400 text-sm">
-        <p>
-          Explorez chaque étape pour comprendre les compétences et ressources
-          nécessaires pour cette carrière.
+    <>
+      <Navbar />
+      <main id="main-content" className="workspace">
+        <Link className="text-link mb-8" href="/#top-careers">
+          <ArrowLeft size={16} />
+          Tous les parcours
+        </Link>
+        <p className="eyebrow">UN PARCOURS À EXPLORER</p>
+        <div className="plan-title-row">
+          <div>
+            <h1>{roadmap.about.title}</h1>
+            <p className="page-intro">{roadmap.about.description}</p>
+          </div>
+          <Link href="/dashboard/roadmap/new" className="button button-small">
+            Adapter à mon profil
+            <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <p className="help-text">
+          Ce parcours est un exemple. Les durées dépendent de ton niveau et des
+          formations choisies.
         </p>
-      </div>
-    </div>
+        <div className="skill-list">
+          {roadmap.about.prerequisites.map((p) => (
+            <span key={p}>{p}</span>
+          ))}
+        </div>
+        <div className="step-list">
+          {roadmap.nodes.map((node, index) => {
+            const d = node.data as {
+              title: string;
+              description: string;
+              duration?: string;
+              resources?: { name: string; link: string }[];
+            };
+            return (
+              <article className="plan-step" key={node.id}>
+                <span className="text-primary text-xs mt-2">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h2>{d.title}</h2>
+                  <p>{d.description}</p>
+                  {d.duration && (
+                    <small className="inline-flex items-center gap-2 mt-3">
+                      <Clock size={13} />
+                      {d.duration}, à titre indicatif
+                    </small>
+                  )}
+                  <div className="flex gap-4 flex-wrap mt-4">
+                    {d.resources?.map((res) => (
+                      <a
+                        className="resource-link text-xs"
+                        href={res.link}
+                        key={res.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {res.name} ↗
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <h2 className="flex items-center gap-3 text-2xl font-bold mb-4">
+          <BookOpen size={23} />
+          Les ressources pour commencer
+        </h2>
+        <div className="flex gap-5 flex-wrap">
+          {roadmap.about.resources.map((res) => (
+            <a
+              className="resource-link"
+              href={res.link}
+              key={res.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {res.name} ↗
+            </a>
+          ))}
+        </div>
+        <p className="help-text mt-8">
+          Pour les professions réglementées, renseigne-toi sur les diplômes et
+          les conditions d’exercice dans ton pays.
+        </p>
+      </main>
+    </>
   );
 }

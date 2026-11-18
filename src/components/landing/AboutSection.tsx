@@ -1,57 +1,46 @@
-import React from "react";
-import SectionWrapper from "./SectionWrapper";
-import { FaCompass, FaRoute, FaUserGraduate } from "react-icons/fa";
-
-function AboutSection() {
+import { Fingerprint, Signpost, Footprints, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+const steps = [
+  {
+    icon: Fingerprint,
+    title: "On part de toi.",
+    text: "Tes intérêts, ta façon d’apprendre, tes contraintes. Quelques questions pour poser les bonnes bases.",
+  },
+  {
+    icon: Signpost,
+    title: "Tu explores les pistes.",
+    text: "Quatre métiers expliqués, avec leurs compétences et leurs prérequis. À toi de voir ce qui résonne.",
+  },
+  {
+    icon: Footprints,
+    title: "Tu avances, étape par étape.",
+    text: "Enregistre ton parcours, découvre les ressources et coche tes étapes. Sans brûler les étapes.",
+  },
+];
+export default function AboutSection() {
   return (
-    <SectionWrapper
-      title="A propos de RoadBot"
-      description=" RoadBot t’aide à découvrir les métiers faits pour toi et à comprendre
-            comment y accéder, étape par étape."
-      id="about"
-      bgColor="bg-secondary/10"
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10">
-        {[
-          {
-            icon: (
-              <FaUserGraduate className="text-3xl text-[var(--color-accent)] mb-4" />
-            ),
-            title: "Pour tous les profils",
-            description:
-              "Lycéen, étudiant ou adulte en reconversion, RoadBot s’adapte à ton niveau et à ta situation.",
-          },
-          {
-            icon: (
-              <FaCompass className="text-3xl text-[var(--color-accent)] mb-4" />
-            ),
-            title: "Orientation personnalisée",
-            description:
-              "Un questionnaire simple pour mieux comprendre qui tu es et ce qui te correspond vraiment.",
-          },
-          {
-            icon: (
-              <FaRoute className="text-3xl text-[var(--color-accent)] mb-4" />
-            ),
-            title: "Roadmaps claires",
-            description:
-              "Des parcours métiers visuels avec étapes, compétences et ressources pour avancer concrètement.",
-          },
-        ].map((feature, index) => (
-          <div
-            key={index}
-            className="bg-[var(--color-card)] rounded-xl p-6 shadow-md"
-          >
-            {feature.icon}
-            <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              {feature.description}
-            </p>
-          </div>
+    <section id="about" className="shell process-section">
+      <div className="section-heading" data-reveal>
+        <h2>
+          Moins de flou.
+          <br />
+          Plus de mouvement.
+        </h2>
+        <p>Pas besoin d’avoir tout décidé pour commencer.</p>
+      </div>
+      <div className="process-layout">
+        {steps.map((s, i) => (
+          <article data-reveal className="process-step" key={s.title}>
+            <span className="process-index">0{i + 1}</span>
+            <s.icon size={30} strokeWidth={1.3} />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </article>
         ))}
       </div>
-    </SectionWrapper>
+      <Link href="/dashboard/roadmap/new" className="text-link" data-reveal>
+        Faire le premier pas <ArrowUpRight size={18} />
+      </Link>
+    </section>
   );
 }
-
-export default AboutSection;

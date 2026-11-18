@@ -1,0 +1,58 @@
+import {
+  Code2,
+  ShieldCheck,
+  PenTool,
+  Megaphone,
+  Stethoscope,
+  CookingPot,
+} from "lucide-react";
+export const careers = [
+  {
+    slug: "developpeur-fullstack",
+    title: "Développement web",
+    domain: "Numérique",
+    description: "Passer d’une idée à une application qui fonctionne.",
+    icon: Code2,
+    duration: "Selon ton rythme",
+  },
+  {
+    slug: "designer-ux-ui",
+    title: "Design UX/UI",
+    domain: "Création",
+    description: "Donner forme à des expériences utiles et intuitives.",
+    icon: PenTool,
+    duration: "Selon ton rythme",
+  },
+  {
+    slug: "ingenieur-cybersecurite",
+    title: "Cybersécurité",
+    domain: "Numérique",
+    description: "Comprendre les failles. Protéger ce qui compte.",
+    icon: ShieldCheck,
+    duration: "Selon ton rythme",
+  },
+  {
+    slug: "chef-de-projet-marketing",
+    title: "Marketing",
+    domain: "Communication",
+    description: "Relier une bonne idée aux bonnes personnes.",
+    icon: Megaphone,
+    duration: "Selon ton rythme",
+  },
+  {
+    slug: "medecin-generaliste",
+    title: "Médecine générale",
+    domain: "Santé",
+    description: "Apprendre à soigner et accompagner les autres.",
+    icon: Stethoscope,
+    duration: "Études réglementées",
+  },
+  {
+    slug: "chef-de-cuisine",
+    title: "Arts culinaires",
+    domain: "Artisanat",
+    description: "Transformer le goût en savoir-faire.",
+    icon: CookingPot,
+    duration: "Selon ton rythme",
+  },
+];

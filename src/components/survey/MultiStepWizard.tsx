@@ -1,5 +1,5 @@
 import { SurveyQuestion } from "@/types/SurveyQuestion.type";
-import React, { useMemo, useEffect } from "react";
+import React, { useMemo } from "react";
 import QuestionStep from "./QuestionStep";
 import { Button } from "../ui/button";
 
@@ -27,18 +27,14 @@ function MultiStepWizard({
     return questionList[currentStep - 1];
   }, [currentStep, questionList]);
 
-  const [currentAnswer, setCurrentAnswer] = React.useState<
-    string | string[] | null
-  >(null);
-
-  const saveCurrentAnswer = () => {
-    if (currentQuestion) {
-      setAnswers((prev) => ({
-        ...prev,
-        [currentQuestion.id]: currentAnswer,
-      }));
-    }
+  const currentAnswer = currentQuestion
+    ? (answers[currentQuestion.id] ?? null)
+    : null;
+  const setCurrentAnswer = (value: string | string[] | null) => {
+    if (currentQuestion)
+      setAnswers((prev) => ({ ...prev, [currentQuestion.id]: value }));
   };
+  const saveCurrentAnswer = () => {};
 
   const progressPercent = Math.floor((currentStep / questionList.length) * 100);
 
