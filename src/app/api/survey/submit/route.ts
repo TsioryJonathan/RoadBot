@@ -7,7 +7,7 @@ import { fromModel, type SurveyInput } from "@/lib/ai/schema";
 import { AIError, generateWithFallback } from "@/lib/ai/providers";
 import { CAREER_PROMPT } from "@/lib/ai/prompt";
 
-export const maxDuration = 60;
+export const maxDuration = 90;
 const pending = new Map<string, Promise<unknown>>();
 export async function POST(request: Request) {
   try {

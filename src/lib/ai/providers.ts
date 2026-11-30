@@ -60,6 +60,11 @@ export function getProviders(env: Env): Provider[] {
     }))
     .filter((p) => p.keys.length);
 }
+// Strip code fences and leaked tokenizer markers such as <|endoftext|>.
+export const cleanJson = (text: string) =>
+  text
+    .replace(/<\|[a-z_]+\|>/gi, "")
+    .replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "");
 export function retryAfterMs(value: string | null, now = Date.now()) {
   const seconds = value === null ? NaN : Number(value);
   return Math.max(
@@ -96,10 +101,11 @@ export function createAIRouter(
       ? Math.min(8000, Math.max(2000, tokenSetting))
       : 3600;
     const budget = AbortSignal.any([
-      AbortSignal.timeout(50_000),
+      AbortSignal.timeout(55_000),
       ...(signal ? [signal] : []),
     ]);
     let attempts = 0;
+    let retried = false;
     for (const provider of providers) {
       const start = cursors.get(provider.name) ?? 0;
       for (let offset = 0; offset < provider.keys.length; offset++) {
@@ -108,6 +114,8 @@ export function createAIRouter(
         const key = provider.keys[index];
         const credential = `${provider.name}:${key}`;
         if ((cooldowns.get(credential) ?? 0) > now()) continue;
+        const fail = (reason: string) =>
+          console.warn(`AI ${provider.name} #${index + 1} failed: ${reason}`);
         attempts++;
         const gemini = provider.name === "gemini";
         const body = gemini
@@ -153,12 +161,13 @@ export function createAIRouter(
                   : { Authorization: `Bearer ${key}` }),
               },
               body: JSON.stringify(body),
-              signal: AbortSignal.any([budget, AbortSignal.timeout(18_000)]),
+              signal: AbortSignal.any([budget, AbortSignal.timeout(45_000)]),
               cache: "no-store",
             },
           );
           if (!response.ok) {
             await response.body?.cancel();
+            fail(`HTTP ${response.status}`);
             if (response.status === 429) {
               cooldowns.set(
                 credential,
@@ -185,15 +194,28 @@ export function createAIRouter(
                 .map((p: { text?: string }) => p.text ?? "")
                 .join("")
             : data.choices?.[0]?.message?.content;
-          if (typeof content !== "string") break;
-          const result = validate(
-            JSON.parse(content.replace(/^```(?:json)?\s*|\s*```$/g, "")),
-          );
+          if (typeof content !== "string") {
+            fail("empty response");
+            break;
+          }
+          const result = validate(JSON.parse(cleanJson(content)));
           cursors.set(provider.name, index); // Keep priority until this credential is limited.
           return { result, provider: provider.name };
-        } catch {
+        } catch (error) {
+          const network = error instanceof TypeError; // fetch connect/reset errors
+          fail(
+            error instanceof Error
+              ? `${error.name}${network ? ` (${String((error as { cause?: { code?: string } }).cause?.code ?? "network")})` : ""}`
+              : "unknown",
+          );
           if (budget.aborted) throw new AIError("unavailable");
-          // Network/timeout/invalid JSON: try the next provider, avoiding repeated paid output.
+          // A dropped connection costs no output: retry the same key once.
+          if (network && !retried) {
+            retried = true;
+            offset--;
+            continue;
+          }
+          // Timeout/invalid JSON: try the next provider, avoiding repeated paid output.
           break;
         }
       }

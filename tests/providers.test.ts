@@ -5,6 +5,7 @@ import {
   getProviders,
   retryAfterMs,
   AIError,
+  cleanJson,
 } from "../src/lib/ai/providers";
 import { parseSurveyResult } from "../src/lib/ai/schema";
 const json = (value: unknown) =>
@@ -226,4 +227,25 @@ test("result validation rejects missing fields, unsafe URLs and missing steps", 
   assert.throws(() =>
     parseSurveyResult({ jobs: Array(4).fill({ ...job, steps: [] }) }),
   );
+});
+
+test("leaked tokenizer markers and code fences are stripped", () => {
+  assert.equal(
+    cleanJson('```json\n{"ok":<|endoftext|>true}\n```'),
+    '{"ok":true}',
+  );
+});
+
+test("a dropped connection is retried once on the same key", async () => {
+  let calls = 0;
+  const router = createAIRouter(
+    { AI_PROVIDER_PRIORITY: "deepseek", DEEPSEEK_API_KEYS: "k" },
+    async () => {
+      if (calls++ === 0) throw new TypeError("fetch failed");
+      return completion();
+    },
+  );
+  const { provider } = await router("s", "i", validate);
+  assert.equal(provider, "deepseek");
+  assert.equal(calls, 2);
 });
