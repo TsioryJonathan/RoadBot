@@ -1,5 +1,6 @@
 "use client";
 import { Check, Clock, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui";
 import type { Milestone } from "@/lib/pacing";
 import { fmtMonth } from "@/lib/pacing";
 
@@ -52,7 +53,9 @@ export default function RouteTimeline({
                 <span className="num">
                   <Clock size={14} aria-hidden /> {step.duration}
                 </span>
-                {milestones?.[i] && <span>vers {fmtMonth(milestones[i].end)}</span>}
+                {milestones?.[i] && (
+                  <span>vers {fmtMonth(milestones[i].end)}</span>
+                )}
                 {current && <strong>Prochaine étape</strong>}
               </p>
               <h3>{step.title}</h3>
@@ -61,10 +64,14 @@ export default function RouteTimeline({
                 <ul className="tl-res">
                   {step.resources.map((r) => (
                     <li key={r.href}>
-                      <a href={r.href} target="_blank" rel="noopener noreferrer" className="link">
-                        {r.name} <ExternalLink size={14} aria-hidden />
-                        <span className="sr-only"> (nouvel onglet)</span>
-                      </a>
+                      <Button
+                        href={r.href}
+                        external
+                        variant="text"
+                        iconEnd={<ExternalLink size={14} aria-hidden />}
+                      >
+                        {r.name}
+                      </Button>
                     </li>
                   ))}
                 </ul>

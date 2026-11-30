@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Button, PageHeader } from "@/components/ui";
 import CareerList from "@/components/landing/CareerList";
 import JsonLd from "@/components/common/JsonLd";
 import { routes } from "@/data/routes";
@@ -29,20 +29,22 @@ export default function ParcoursIndex() {
           })),
         }}
       />
-      <section className="page-head shell">
-        <h1 className="display-sm">Tous les parcours.</h1>
-        <p className="lead">
-          Six métiers décortiqués étape par étape : durée réelle, prérequis, ressources gratuites.
-          Choisis-en un, coche ta progression, garde la route.
-        </p>
-      </section>
-      <section className="shell" style={{ paddingBottom: "var(--section)" }}>
+      <div className="shell">
+        <PageHeader
+          title="Tous les parcours."
+          lead="Six métiers décortiqués étape par étape : durée réelle, prérequis, ressources gratuites. Choisis-en un, coche ta progression, garde la route."
+        />
+      </div>
+      <section className="shell page-body">
         <CareerList />
         <div className="page-cta" data-reveal>
           <p className="h3">Ton métier n’est pas dans la liste ?</p>
-          <Link href="/dashboard/roadmap/new" className="btn">
-            Générer des pistes sur-mesure <ArrowUpRight size={18} aria-hidden />
-          </Link>
+          <Button
+            href="/dashboard/roadmap/new"
+            iconEnd={<ArrowUpRight size={18} aria-hidden />}
+          >
+            Générer des pistes sur-mesure
+          </Button>
         </div>
       </section>
     </>

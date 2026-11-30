@@ -1,20 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compassQuestions, decodeAnswers, encodeAnswers, rankRoutes } from "../src/data/compass";
+import {
+  compassQuestions,
+  decodeAnswers,
+  encodeAnswers,
+  rankRoutes,
+} from "../src/data/compass";
 import { formatMonths, routes, totalMonths } from "../src/data/routes";
 
 test("every career has steps and a positive duration", () => {
   for (const r of routes) {
     assert.ok(r.steps.length >= 4, r.slug);
     assert.ok(totalMonths(r) > 0, r.slug);
-    for (const s of r.steps) for (const res of s.resources) assert.match(res.href, /^https:\/\//);
+    for (const s of r.steps)
+      for (const res of s.resources) assert.match(res.href, /^https:\/\//);
   }
 });
 
 test("ranking returns all careers sorted and bounded", () => {
   const ranked = rankRoutes(compassQuestions.map(() => 0));
   assert.equal(ranked.length, routes.length);
-  for (let i = 1; i < ranked.length; i++) assert.ok(ranked[i - 1].score >= ranked[i].score);
+  for (let i = 1; i < ranked.length; i++)
+    assert.ok(ranked[i - 1].score >= ranked[i].score);
   assert.ok(ranked.every((m) => m.score >= 0 && m.score <= 100));
 });
 

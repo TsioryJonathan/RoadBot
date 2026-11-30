@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Route as RouteIcon } from "lucide-react";
+import {
+  Button,
+  EmptyState,
+  PageHeader,
+  ProgressBar,
+  StatRow,
+} from "@/components/ui";
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { formatMonths } from "@/data/routes";
@@ -23,52 +30,79 @@ export default async function MyRoadmaps() {
       (n, s, i) => (done.includes(i) ? n : n + parseMonths(s.duration)),
       0,
     );
-    return { id: p.id, title: p.title, career, done: done.length, total: career.steps.length, next, remaining };
+    return {
+      id: p.id,
+      title: p.title,
+      career,
+      done: done.length,
+      total: career.steps.length,
+      next,
+      remaining,
+    };
   });
   const doneSteps = plans.reduce((n, p) => n + p.done, 0);
   const allSteps = plans.reduce((n, p) => n + p.total, 0);
-  const focus = plans.find((p) => p.next && p.done > 0) ?? plans.find((p) => p.next);
+  const focus =
+    plans.find((p) => p.next && p.done > 0) ?? plans.find((p) => p.next);
 
   return (
     <>
-      <header className="ws-head">
-        <div>
-          <h1 className="display-sm">La suite se dessine ici.</h1>
-          {plans.length > 0 && (
-            <p className="lead dim num" style={{ marginTop: 16 }}>
-              {plans.length} parcours · {doneSteps} / {allSteps} étapes franchies
-            </p>
-          )}
-        </div>
-        <Link href="/dashboard/roadmap/new" className="btn">
-          Nouvelle analyse <ArrowUpRight size={18} aria-hidden />
-        </Link>
-      </header>
+      <PageHeader
+        title="La suite se dessine ici."
+        actions={
+          <Button
+            href="/dashboard/roadmap/new"
+            iconEnd={<ArrowUpRight size={18} aria-hidden />}
+          >
+            Nouvelle analyse
+          </Button>
+        }
+      >
+        {plans.length > 0 && (
+          <StatRow
+            items={[
+              { value: plans.length, label: "parcours" },
+              {
+                value: `${doneSteps} / ${allSteps}`,
+                label: "étapes franchies",
+              },
+            ]}
+          />
+        )}
+      </PageHeader>
 
       {plans.length === 0 ? (
-        <section className="empty" data-ui>
-          <RouteIcon size={40} aria-hidden />
-          <h2 className="h3">Tout commence par une piste.</h2>
-          <p className="dim">
-            Réponds aux questions pour découvrir quatre métiers qui te ressemblent, ou explore un parcours
-            tout prêt.
-          </p>
-          <div className="hero-actions" style={{ justifyContent: "center" }}>
-            <Link href="/dashboard/roadmap/new" className="btn">
-              Trouver ma voie <ArrowUpRight size={18} aria-hidden />
-            </Link>
-            <Link href="/parcours" className="btn btn--ghost">
-              Voir les parcours
-            </Link>
-          </div>
-        </section>
+        <EmptyState
+          icon={<RouteIcon size={40} aria-hidden />}
+          title="Tout commence par une piste."
+          actions={
+            <>
+              <Button
+                href="/dashboard/roadmap/new"
+                iconEnd={<ArrowUpRight size={18} aria-hidden />}
+              >
+                Trouver ma voie
+              </Button>
+              <Button href="/parcours" variant="ghost">
+                Voir les parcours
+              </Button>
+            </>
+          }
+        >
+          Réponds aux questions pour découvrir quatre métiers qui te
+          ressemblent, ou explore un parcours tout prêt.
+        </EmptyState>
       ) : (
-        <>
+        <div className="ws-stack">
           {focus?.next && (
-            <Link href={`/dashboard/my-roadmaps/${focus.id}`} className="focus-card" data-reveal>
-              <span className="dim">Ta prochaine étape</span>
+            <Link
+              href={`/dashboard/my-roadmaps/${focus.id}`}
+              className="focus-card"
+              data-reveal
+            >
+              <span className="muted">Ta prochaine étape</span>
               <strong>{focus.next.title}</strong>
-              <span className="dim">
+              <span className="muted">
                 {focus.title} · {focus.next.duration}
               </span>
               <ArrowUpRight size={28} aria-hidden />
@@ -77,29 +111,35 @@ export default async function MyRoadmaps() {
           <ul className="plan-grid">
             {plans.map((p) => (
               <li key={p.id}>
-                <Link href={`/dashboard/my-roadmaps/${p.id}`} className="plan-card" data-reveal>
-                  <h2>{p.title}</h2>
-                  <p className="dim clamp-3">{p.career.description.overview}</p>
-                  <div
-                    className="bar"
-                    role="img"
-                    aria-label={`${p.done} étapes terminées sur ${p.total}`}
-                  >
-                    <i style={{ width: `${(p.done / p.total) * 100}%` }} />
-                  </div>
+                <Link
+                  href={`/dashboard/my-roadmaps/${p.id}`}
+                  className="plan-card"
+                  data-reveal
+                >
+                  <h2 className="h3">{p.title}</h2>
+                  <p className="muted clamp-3">
+                    {p.career.description.overview}
+                  </p>
+                  <ProgressBar
+                    value={p.done}
+                    max={p.total}
+                    label={`${p.done} étapes terminées sur ${p.total}`}
+                  />
                   <p className="plan-foot num">
                     <span>
                       {p.done} / {p.total} étapes
                     </span>
                     <span>
-                      {p.next ? `≈ ${formatMonths(Math.round(p.remaining * 10) / 10)} restants` : "Terminé"}
+                      {p.next
+                        ? `≈ ${formatMonths(Math.round(p.remaining * 10) / 10)} restants`
+                        : "Terminé"}
                     </span>
                   </p>
                 </Link>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </>
   );

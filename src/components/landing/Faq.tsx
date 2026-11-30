@@ -9,7 +9,7 @@ export default function Faq() {
           <summary>
             {f.q}
             <span className="plus" aria-hidden="true">
-              <Plus size={22} />
+              <Plus size={20} />
             </span>
           </summary>
           <p>{f.a}</p>

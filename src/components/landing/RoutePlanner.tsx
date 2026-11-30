@@ -1,22 +1,25 @@
 "use client";
 import { useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Button, ChipList, StatRow } from "@/components/ui";
 import { formatMonths, totalMonths, type Route } from "@/data/routes";
 
-/** The live thing: choose a destination and see the real route, proportional to its time. */
+/** Live destination picker: the real route, each segment proportional to its duration. */
 export default function RoutePlanner({ routes }: { routes: Route[] }) {
   const [slug, setSlug] = useState(routes[0].slug);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const route = routes.find((r) => r.slug === slug) ?? routes[0];
-  const idx = routes.findIndex((r) => r.slug === route.slug);
 
   function onKey(e: React.KeyboardEvent, i: number) {
-    const next =
-      e.key === "ArrowRight" || e.key === "ArrowDown"
-        ? (i + 1) % routes.length
-        : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? (i - 1 + routes.length) % routes.length
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
+      e.key
+    ];
+    const next = step
+      ? (i + step + routes.length) % routes.length
+      : e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? routes.length - 1
           : -1;
     if (next < 0) return;
     e.preventDefault();
@@ -26,7 +29,11 @@ export default function RoutePlanner({ routes }: { routes: Route[] }) {
 
   return (
     <div style={{ "--accent": route.accent } as React.CSSProperties}>
-      <div className="dest-tabs" role="tablist" aria-label="Choisis une destination">
+      <div
+        className="dest-tabs"
+        role="tablist"
+        aria-label="Choisis une destination"
+      >
         {routes.map((r, i) => (
           <button
             key={r.slug}
@@ -52,53 +59,56 @@ export default function RoutePlanner({ routes }: { routes: Route[] }) {
         role="tabpanel"
         id="dest-panel"
         aria-labelledby={`dest-${route.slug}`}
-        key={route.slug}
       >
-        <div>
+        <div
+          className="planner-side"
+          key={`side-${route.slug}`}
+          style={{ animation: "fade-up .5s var(--ease) both" }}
+        >
           <h3 className="planner-title">{route.title}</h3>
-          <p className="planner-lead">{route.tagline}</p>
-          <div className="stat-row">
-            <p className="stat">
-              <b className="num">{formatMonths(totalMonths(route))}</b>
-              <span>de la première étape au métier</span>
-            </p>
-            <p className="stat">
-              <b className="num">{route.steps.length}</b>
-              <span>étapes à franchir</span>
-            </p>
+          <p className="lead">{route.tagline}</p>
+          <StatRow
+            items={[
+              {
+                value: formatMonths(totalMonths(route)),
+                label: "de route estimée",
+              },
+              { value: route.steps.length, label: "étapes" },
+            ]}
+          />
+          <ChipList items={route.prerequisites} label="Prérequis" />
+          <div className="actions">
+            <Button
+              href={`/parcours/${route.slug}`}
+              iconEnd={<ArrowRight size={18} aria-hidden />}
+            >
+              Voir le parcours
+            </Button>
           </div>
-          <ul className="prereq" aria-label="Prérequis">
-            {route.prerequisites.map((p) => (
-              <li className="chip" key={p}>
-                {p}
-              </li>
-            ))}
-          </ul>
-          <Link href={`/parcours/${route.slug}`} className="btn">
-            Voir le parcours complet <ArrowUpRight size={18} aria-hidden />
-          </Link>
         </div>
-        <div>
+        <div key={route.slug}>
           <div className="strip" aria-hidden="true">
             {route.steps.map((s, i) => (
-              <i key={s.title} style={{ "--m": s.months, "--i": i } as React.CSSProperties} />
+              <i
+                key={s.title}
+                style={{ "--m": s.months, "--i": i } as React.CSSProperties}
+              />
             ))}
           </div>
-          <ol className="stations">
+          <ol className="stations" aria-label={`Étapes : ${route.title}`}>
             {route.steps.map((s, i) => (
-              <li className="station" key={s.title} style={{ "--i": i } as React.CSSProperties}>
+              <li
+                className="station"
+                key={s.title}
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 <span className="station-dot" aria-hidden="true" />
-                <h4 className="h3" style={{ fontSize: "1.5rem" }}>
-                  {s.title}
-                </h4>
+                <h4 className="h3">{s.title}</h4>
                 <span className="time num">{s.duration}</span>
                 <p>{s.description}</p>
               </li>
             ))}
           </ol>
-          <p className="sr-only" aria-live="polite">
-            Destination {idx + 1} sur {routes.length} : {route.title}
-          </p>
         </div>
       </div>
     </div>

@@ -1,5 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, RotateCcw, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +15,7 @@ import {
   encodeAnswers,
   rankRoutes,
 } from "@/data/compass";
+import { Button, PageHeader } from "@/components/ui";
 import { formatMonths, totalMonths } from "@/data/routes";
 
 /** Client-only, zero-cost orientation. Nothing leaves the browser. */
@@ -26,7 +33,12 @@ export default function Compass() {
     () => "",
   );
   const shared = decodeAnswers(new URLSearchParams(hash.slice(1)).get("r"));
-  const answers = local.length === total ? local : local.length === 0 && shared ? shared : local;
+  const answers =
+    local.length === total
+      ? local
+      : local.length === 0 && shared
+        ? shared
+        : local;
   const done = answers.length === total;
   const step = answers.length;
   const q = compassQuestions[step];
@@ -46,14 +58,18 @@ export default function Compass() {
     [answers, total],
   );
 
-  useEffect(() => () => void (advancing.current && clearTimeout(advancing.current)), []);
+  useEffect(
+    () => () => void (advancing.current && clearTimeout(advancing.current)),
+    [],
+  );
 
   useEffect(() => {
     if (done || !q) return;
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (n >= 1 && n <= q.options.length) pick(n - 1);
-      if ((e.key === "Backspace" || e.key === "ArrowLeft") && step > 0) setAnswers(answers.slice(0, -1));
+      if ((e.key === "Backspace" || e.key === "ArrowLeft") && step > 0)
+        setAnswers(answers.slice(0, -1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -69,44 +85,57 @@ export default function Compass() {
     const best = ranked[0];
     return (
       <section className="shell compass-result" aria-live="polite">
-        <p className="dim num" style={{ marginBottom: 16 }}>
-          Ta boussole pointe vers
-        </p>
-        <h1 className="display-sm" style={{ "--accent": best.route.accent } as React.CSSProperties}>
-          {best.route.short}
-          <span className="accent">.</span>
-        </h1>
-        <p className="lead" style={{ maxWidth: "36ch", marginTop: 20 }}>
-          {best.route.tagline} {formatMonths(totalMonths(best.route))} de route, {best.route.steps.length} étapes.
-        </p>
-        <div className="hero-actions" style={{ marginTop: 32 }}>
-          <Link href={`/parcours/${best.route.slug}`} className="btn">
-            Voir le parcours <ArrowUpRight size={18} aria-hidden />
-          </Link>
-          <button
-            className="btn btn--ghost"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(location.href);
-                toast.success("Lien du résultat copié");
-              } catch {
-                toast.error("Copie impossible");
-              }
-            }}
-          >
-            <Share2 size={18} aria-hidden /> Partager
-          </button>
-          <button className="btn btn--ghost" onClick={restart}>
-            <RotateCcw size={18} aria-hidden /> Recommencer
-          </button>
-        </div>
+        <p className="muted num compass-eyebrow">Ta boussole pointe vers</p>
+        <PageHeader
+          title={
+            <>
+              {best.route.short}
+              <span className="accent">.</span>
+            </>
+          }
+          lead={`${best.route.tagline} ${formatMonths(totalMonths(best.route))} de route, ${best.route.steps.length} étapes.`}
+          actions={
+            <>
+              <Button
+                href={`/parcours/${best.route.slug}`}
+                iconEnd={<ArrowUpRight size={18} aria-hidden />}
+              >
+                Voir le parcours
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<Share2 size={18} aria-hidden />}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(location.href);
+                    toast.success("Lien du résultat copié");
+                  } catch {
+                    toast.error("Copie impossible");
+                  }
+                }}
+              >
+                Partager
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<RotateCcw size={18} aria-hidden />}
+                onClick={restart}
+              >
+                Recommencer
+              </Button>
+            </>
+          }
+        />
 
-        <h2 className="h3" style={{ margin: "72px 0 24px" }}>
-          Toutes les routes, par affinité
-        </h2>
+        <h2 className="h3 compass-sub">Toutes les routes, par affinité</h2>
         <ol className="matches">
           {ranked.map((m, i) => (
-            <li key={m.route.slug} style={{ "--accent": m.route.accent, "--i": i } as React.CSSProperties}>
+            <li
+              key={m.route.slug}
+              style={
+                { "--accent": m.route.accent, "--i": i } as React.CSSProperties
+              }
+            >
               <Link href={`/parcours/${m.route.slug}`}>
                 <span className="match-name">{m.route.short}</span>
                 <span className="match-bar" aria-hidden="true">
@@ -118,20 +147,24 @@ export default function Compass() {
           ))}
         </ol>
 
-        <div className="compass-next" data-ui>
+        <div className="card compass-next">
           <div>
             <h2 className="h3">Envie d’aller plus loin ?</h2>
-            <p className="dim" style={{ marginTop: 8, maxWidth: "46ch" }}>
-              La boussole classe six routes connues. Le questionnaire complet imagine quatre métiers
-              adaptés à ton profil, avec leurs étapes.
+            <p className="muted">
+              La boussole classe six routes connues. Le questionnaire complet
+              imagine quatre métiers adaptés à ton profil, avec leurs étapes.
             </p>
           </div>
-          <Link href="/dashboard/roadmap/new" className="btn">
-            Analyse sur-mesure <ArrowUpRight size={18} aria-hidden />
-          </Link>
+          <Button
+            href="/dashboard/roadmap/new"
+            iconEnd={<ArrowUpRight size={18} aria-hidden />}
+          >
+            Analyse sur-mesure
+          </Button>
         </div>
         <p className="help">
-          Résultat indicatif calculé dans ton navigateur : aucune réponse n’est envoyée ni enregistrée.
+          Résultat indicatif calculé dans ton navigateur : aucune réponse n’est
+          envoyée ni enregistrée.
         </p>
       </section>
     );
@@ -143,16 +176,24 @@ export default function Compass() {
         <span>
           Question {step + 1} / {total}
         </span>
-        <button
-          className="link"
+        <Button
+          variant="text"
+          icon={<ArrowLeft size={16} aria-hidden />}
           onClick={() => setAnswers(answers.slice(0, -1))}
           disabled={step === 0}
           style={{ opacity: step === 0 ? 0 : 1 }}
         >
-          <ArrowLeft size={16} aria-hidden /> Précédent
-        </button>
+          Précédent
+        </Button>
       </div>
-      <div className="q-road" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progression">
+      <div
+        className="q-road"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={step}
+        aria-label="Progression"
+      >
         <i style={{ transform: `scaleX(${step / total})` }} />
         <span style={{ left: `${(step / total) * 100}%` }} />
       </div>
@@ -174,7 +215,9 @@ export default function Compass() {
           ))}
         </div>
       </div>
-      <p className="help">Raccourcis : touches 1 à {q.options.length}, flèche gauche pour revenir.</p>
+      <p className="help">
+        Raccourcis : touches 1 à {q.options.length}, flèche gauche pour revenir.
+      </p>
     </section>
   );
 }

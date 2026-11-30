@@ -3,7 +3,11 @@ import Brand from "@/components/common/Brand";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <div className="auth-shell">
       <aside className="auth-aside" aria-hidden="false">
@@ -12,11 +16,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <i />
         </div>
         <div>
-          <p className="display-sm">
+          <p className="h2">
             Un avenir qui te <span className="accent">ressemble.</span>
           </p>
-          <p className="dim" style={{ marginTop: 16, maxWidth: "34ch" }}>
-            Il y a plus d’une façon de trouver sa voie. Commençons par la tienne.
+          <p className="muted auth-sub">
+            Il y a plus d’une façon de trouver sa voie. Commençons par la
+            tienne.
           </p>
         </div>
       </aside>

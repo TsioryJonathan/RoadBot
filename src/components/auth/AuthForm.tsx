@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff, Loader2, Github } from "lucide-react";
+import { Button, Field, Notice, PageHeader } from "@/components/ui";
 import { signIn, signUp, signInWithGithub } from "@/lib/auth-client";
 
 /** Only same-origin relative paths: blocks open redirects through ?next=. */
@@ -60,21 +60,21 @@ export default function AuthForm({
 
   return (
     <div className="auth-card">
-      <h1 className="display-sm">{register ? "Fais place à la suite." : "Content de te revoir."}</h1>
-      <p className="dim" style={{ marginTop: 16 }}>
-        {register
-          ? "Crée ton compte gratuit pour construire et retrouver tes parcours."
-          : "Connecte-toi pour reprendre là où tu en étais."}
-      </p>
+      <PageHeader
+        title={register ? "Fais place à la suite." : "Content de te revoir."}
+        lead={
+          register
+            ? "Crée ton compte gratuit pour construire et retrouver tes parcours."
+            : "Connecte-toi pour reprendre là où tu en étais."
+        }
+      />
       <form onSubmit={submit} className="form">
         {register && (
           <>
-            <label className="field">
-              <span>Ton nom</span>
+            <Field label="Ton nom">
               <input name="name" autoComplete="name" required maxLength={80} />
-            </label>
-            <label className="field">
-              <span>Nom d’utilisateur</span>
+            </Field>
+            <Field label="Nom d’utilisateur">
               <input
                 name="username"
                 autoComplete="username"
@@ -84,15 +84,13 @@ export default function AuthForm({
                 pattern="[a-zA-Z0-9_]+"
                 title="Lettres, chiffres et tirets bas uniquement"
               />
-            </label>
+            </Field>
           </>
         )}
-        <label className="field">
-          <span>Adresse e-mail</span>
+        <Field label="Adresse e-mail">
           <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label className="field">
-          <span>Mot de passe</span>
+        </Field>
+        <Field label="Mot de passe">
           <span className="pw">
             <input
               name="password"
@@ -104,35 +102,37 @@ export default function AuthForm({
             />
             <button
               type="button"
-              aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+              aria-label={
+                show ? "Masquer le mot de passe" : "Afficher le mot de passe"
+              }
               aria-pressed={show}
               onClick={() => setShow(!show)}
             >
               {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </span>
-        </label>
-        {error && (
-          <p className="notice error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn" disabled={loading}>
-          {loading ? (
-            <Loader2 className="spin" size={18} aria-label="Chargement" />
-          ) : (
-            <>
-              {register ? "Créer mon compte" : "Me connecter"}
-              <ArrowUpRight size={18} aria-hidden />
-            </>
-          )}
-        </button>
+        </Field>
+        {error && <Notice tone="error">{error}</Notice>}
+        <Button
+          type="submit"
+          className="btn--block"
+          disabled={loading}
+          icon={
+            loading ? (
+              <Loader2 className="spin" size={18} aria-label="Chargement" />
+            ) : undefined
+          }
+          iconEnd={loading ? undefined : <ArrowUpRight size={18} aria-hidden />}
+        >
+          {loading ? undefined : register ? "Créer mon compte" : "Me connecter"}
+        </Button>
       </form>
       {githubEnabled && (
-        <button
-          className="btn btn--ghost"
-          style={{ width: "100%", marginBottom: 24 }}
+        <Button
+          variant="ghost"
+          className="btn--block"
           disabled={loading}
+          icon={<Github size={18} aria-hidden />}
           onClick={async () => {
             setLoading(true);
             try {
@@ -144,14 +144,14 @@ export default function AuthForm({
             }
           }}
         >
-          <Github size={18} aria-hidden /> Continuer avec GitHub
-        </button>
+          Continuer avec GitHub
+        </Button>
       )}
-      <p className="dim">
+      <p className="muted auth-switch">
         {register ? "Déjà un compte ?" : "Pas encore de compte ?"}{" "}
-        <Link className="link accent" href={other}>
+        <Button variant="text" className="accent" href={other}>
           {register ? "Se connecter" : "Créer un compte"}
-        </Link>
+        </Button>
       </p>
     </div>
   );

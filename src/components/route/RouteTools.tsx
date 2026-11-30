@@ -1,7 +1,14 @@
 "use client";
 import { CalendarPlus, ClipboardCopy, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { buildIcs, download, fmtDay, schedule, type Milestone } from "@/lib/pacing";
+import { Button, Field } from "@/components/ui";
+import {
+  buildIcs,
+  download,
+  fmtDay,
+  schedule,
+  type Milestone,
+} from "@/lib/pacing";
 import { useLocalState } from "@/lib/useLocalState";
 import { formatMonths } from "@/data/routes";
 
@@ -61,36 +68,41 @@ export default function RouteTools({
 
   return (
     <div className="tools">
-      <label className="field">
-        <span>Je commence le</span>
+      <Field label="Je commence le">
         <input
           type="date"
           value={start}
           min={today()}
           onChange={(e) => setStart(e.target.value)}
         />
-      </label>
+      </Field>
       <p className="tools-note num">
         {milestones
           ? `Arrivée estimée : ${fmtDay(milestones[milestones.length - 1].end)}`
           : `Il reste environ ${formatMonths(Math.round(remainingMonths * 10) / 10)} de route.`}
       </p>
       <div className="tools-actions">
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<CalendarPlus size={16} aria-hidden />}
           disabled={!milestones}
           onClick={() => {
             if (!milestones) return;
-            download(`${slug}.ics`, buildIcs(title, milestones, slug), "text/calendar;charset=utf-8");
+            download(
+              `${slug}.ics`,
+              buildIcs(title, milestones, slug),
+              "text/calendar;charset=utf-8",
+            );
             toast.success("Calendrier téléchargé");
           }}
         >
-          <CalendarPlus size={16} aria-hidden /> Calendrier
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
+          Calendrier
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<ClipboardCopy size={16} aria-hidden />}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(markdown());
@@ -100,15 +112,24 @@ export default function RouteTools({
             }
           }}
         >
-          <ClipboardCopy size={16} aria-hidden /> Checklist
-        </button>
+          Checklist
+        </Button>
         {share && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={shareLink}>
-            <Share2 size={16} aria-hidden /> Partager
-          </button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Share2 size={16} aria-hidden />}
+            onClick={shareLink}
+          >
+            Partager
+          </Button>
         )}
       </div>
-      {!milestones && <p className="help">Choisis une date de début pour obtenir tes échéances.</p>}
+      {!milestones && (
+        <p className="help">
+          Choisis une date de début pour obtenir tes échéances.
+        </p>
+      )}
     </div>
   );
 }

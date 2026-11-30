@@ -52,7 +52,7 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-actions">
-          <Link className="nav-login link" href="/login">
+          <Link className="nav-login" href="/login">
             Se connecter
           </Link>
           <Link href="/dashboard/roadmap/new" className="btn btn--sm">
@@ -70,7 +70,11 @@ export default function Navbar() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" className="mobile-nav" aria-label="Navigation mobile">
+        <nav
+          id="mobile-nav"
+          className="mobile-nav"
+          aria-label="Navigation mobile"
+        >
           {links.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.label}
