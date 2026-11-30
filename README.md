@@ -56,11 +56,17 @@ Les pauses des clés et les requêtes en cours sont en mémoire : elles se réin
 
 Les parcours appartiennent à leur compte ; les API vérifient la session et la propriété pour chaque lecture ou modification. La suppression d’un compte supprime ses analyses et parcours via les relations PostgreSQL.
 
+## Produit
+
+- **Accueil** : hero WebGL (route en perspective générée par un seul fragment shader, sans géométrie ni texture), planificateur de destination interactif, présentation épinglée au défilement (Lenis + GSAP).
+- **`/boussole`** : six questions, classement des six parcours dans le navigateur. Aucun appel IA, aucun compte, résultat partageable par lien.
+- **`/parcours` et `/parcours/[slug]`** : parcours publics prégénérés, progression enregistrée localement, date de départ avec échéances, export calendrier (.ics), checklist copiable, impression propre.
+- **Analyse sur-mesure** (compte requis) : questionnaire clavier (touches 1 à 9, avancée automatique), quatre pistes comparables, parcours enregistré avec suivi serveur et rythme personnel.
+- **SEO** : métadonnées par page, Open Graph dynamique par parcours, `sitemap.xml`, `robots.txt`, manifeste, JSON-LD (WebSite, FAQPage, HowTo, BreadcrumbList), pages privées en `noindex`. Définir `NEXT_PUBLIC_SITE_URL` en production.
+
 ## Interface et performance
 
-Palette graphite / safran, Cabinet Grotesk et Satoshi servis localement depuis Fontshare. Accueil avec relief CSS, révélations GSAP et défilement Lenis chargés séparément. Les animations respectent `prefers-reduced-motion` et libèrent leurs écouteurs lors du démontage. Les parcours publics sont rendus côté serveur et prégénérés, sans charger un graphe interactif pour lire les étapes.
-
-Le questionnaire conserve la dernière réponse dans l’état du formulaire avant soumission, interdit les choix vides et affiche les erreurs. Les résultats peuvent être enregistrés sans duplication ; la progression est persistante et les suppressions demandent confirmation dans l’interface.
+Palette bitume / jaune signalétique, Cabinet Grotesk et Satoshi servis localement. Pages publiques statiques ; l’espace privé est rendu côté serveur avec garde de session (aucun écran de chargement client). GSAP, Lenis et le shader sont chargés après l’hydratation, mis en pause hors écran, et désactivés avec `prefers-reduced-motion`. Le contenu reste visible sans JavaScript. Le rendu 3D est calculé à résolution réduite et libère son contexte WebGL au démontage.
 
 ## Vérification et production
 

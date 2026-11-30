@@ -1,0 +1,78 @@
+"use client";
+import { Check, Clock, ExternalLink } from "lucide-react";
+import type { Milestone } from "@/lib/pacing";
+import { fmtMonth } from "@/lib/pacing";
+
+export type TimelineStep = {
+  title: string;
+  description: string;
+  duration: string;
+  resources?: { name: string; href: string }[];
+};
+
+/** The route as a road: each station is a checkpoint; completed segments turn signal-yellow. */
+export default function RouteTimeline({
+  steps,
+  completed,
+  onToggle,
+  disabled,
+  milestones,
+}: {
+  steps: TimelineStep[];
+  completed: number[];
+  onToggle: (index: number) => void;
+  disabled?: boolean;
+  milestones?: Milestone[] | null;
+}) {
+  const firstOpen = steps.findIndex((_, i) => !completed.includes(i));
+  return (
+    <ol className="timeline">
+      {steps.map((step, i) => {
+        const done = completed.includes(i);
+        const current = i === firstOpen;
+        return (
+          <li
+            key={`${i}-${step.title}`}
+            className={`tl-item ${done ? "is-done" : ""} ${current ? "is-current" : ""}`}
+            data-reveal
+          >
+            <button
+              type="button"
+              className="tl-check"
+              role="checkbox"
+              aria-checked={done}
+              aria-label={`${done ? "Rouvrir" : "Terminer"} l’étape : ${step.title}`}
+              disabled={disabled}
+              onClick={() => onToggle(i)}
+            >
+              <Check size={22} strokeWidth={3} aria-hidden />
+            </button>
+            <div className="tl-body">
+              <p className="tl-meta">
+                <span className="num">
+                  <Clock size={14} aria-hidden /> {step.duration}
+                </span>
+                {milestones?.[i] && <span>vers {fmtMonth(milestones[i].end)}</span>}
+                {current && <strong>Prochaine étape</strong>}
+              </p>
+              <h3>{step.title}</h3>
+              <p className="tl-desc">{step.description}</p>
+              {!!step.resources?.length && (
+                <ul className="tl-res">
+                  {step.resources.map((r) => (
+                    <li key={r.href}>
+                      <a href={r.href} target="_blank" rel="noopener noreferrer" className="link">
+                        {r.name} <ExternalLink size={14} aria-hidden />
+                        <span className="sr-only"> (nouvel onglet)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

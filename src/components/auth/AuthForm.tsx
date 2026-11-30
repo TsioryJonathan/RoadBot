@@ -1,9 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff, Loader2, Github } from "lucide-react";
 import { signIn, signUp, signInWithGithub } from "@/lib/auth-client";
+
+/** Only same-origin relative paths: blocks open redirects through ?next=. */
+const safeNext = (value: string | null) =>
+  value && /^\/(?![/\\])/.test(value) ? value : "/dashboard/my-roadmaps";
+
 export default function AuthForm({
   register = false,
   githubEnabled = false,
@@ -12,16 +17,19 @@ export default function AuthForm({
   githubEnabled?: boolean;
 }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [show, setShow] = useState(false);
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError("");
     const data = new FormData(e.currentTarget);
-    const email = String(data.get("email")),
-      password = String(data.get("password"));
+    const email = String(data.get("email"));
+    const password = String(data.get("password"));
     try {
       const res = register
         ? await signUp.email({
@@ -39,7 +47,7 @@ export default function AuthForm({
         );
         return;
       }
-      router.push("/dashboard");
+      router.push(next);
       router.refresh();
     } catch {
       setError("Connexion au service impossible. Réessaie dans un instant.");
@@ -47,26 +55,26 @@ export default function AuthForm({
       setLoading(false);
     }
   }
+
+  const other = `${register ? "/login" : "/register"}${next !== "/dashboard/my-roadmaps" ? `?next=${encodeURIComponent(next)}` : ""}`;
+
   return (
     <div className="auth-card">
-      <p className="eyebrow">
-        {register ? "LE PREMIER PAS" : "TON ESPACE T’ATTEND"}
-      </p>
-      <h1>{register ? "Fais place à la suite." : "Content de te revoir."}</h1>
-      <p>
+      <h1 className="display-sm">{register ? "Fais place à la suite." : "Content de te revoir."}</h1>
+      <p className="dim" style={{ marginTop: 16 }}>
         {register
-          ? "Crée ton compte pour construire et retrouver tes parcours."
+          ? "Crée ton compte gratuit pour construire et retrouver tes parcours."
           : "Connecte-toi pour reprendre là où tu en étais."}
       </p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="form">
         {register && (
           <>
-            <label>
-              Ton nom
+            <label className="field">
+              <span>Ton nom</span>
               <input name="name" autoComplete="name" required maxLength={80} />
             </label>
-            <label>
-              Nom d’utilisateur
+            <label className="field">
+              <span>Nom d’utilisateur</span>
               <input
                 name="username"
                 autoComplete="username"
@@ -79,13 +87,13 @@ export default function AuthForm({
             </label>
           </>
         )}
-        <label>
-          Adresse e-mail
+        <label className="field">
+          <span>Adresse e-mail</span>
           <input name="email" type="email" autoComplete="email" required />
         </label>
-        <label>
-          Mot de passe
-          <div className="relative">
+        <label className="field">
+          <span>Mot de passe</span>
+          <span className="pw">
             <input
               name="password"
               type={show ? "text" : "password"}
@@ -93,40 +101,37 @@ export default function AuthForm({
               required
               minLength={8}
               maxLength={128}
-              className="pr-12"
             />
             <button
               type="button"
-              className="absolute right-4 top-4"
-              aria-label={
-                show ? "Masquer le mot de passe" : "Afficher le mot de passe"
-              }
+              aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
               aria-pressed={show}
               onClick={() => setShow(!show)}
             >
-              {show ? <EyeOff size={17} /> : <Eye size={17} />}
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
-          </div>
+          </span>
         </label>
         {error && (
-          <p className="error-message" role="alert">
+          <p className="notice error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="button" disabled={loading}>
+        <button type="submit" className="btn" disabled={loading}>
           {loading ? (
-            <Loader2 className="animate-spin" size={17} />
+            <Loader2 className="spin" size={18} aria-label="Chargement" />
           ) : (
             <>
               {register ? "Créer mon compte" : "Me connecter"}
-              <ArrowUpRight size={18} />
+              <ArrowUpRight size={18} aria-hidden />
             </>
           )}
         </button>
       </form>
       {githubEnabled && (
         <button
-          className="button button-ghost mb-6"
+          className="btn btn--ghost"
+          style={{ width: "100%", marginBottom: 24 }}
           disabled={loading}
           onClick={async () => {
             setLoading(true);
@@ -139,13 +144,12 @@ export default function AuthForm({
             }
           }}
         >
-          <Github size={18} />
-          Continuer avec GitHub
+          <Github size={18} aria-hidden /> Continuer avec GitHub
         </button>
       )}
-      <p>
-        {register ? "Déjà un compte ?" : "Tu n’as pas encore de compte ?"}{" "}
-        <Link href={register ? "/login" : "/register"}>
+      <p className="dim">
+        {register ? "Déjà un compte ?" : "Pas encore de compte ?"}{" "}
+        <Link className="link accent" href={other}>
           {register ? "Se connecter" : "Créer un compte"}
         </Link>
       </p>

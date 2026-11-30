@@ -1,93 +1,105 @@
-"use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Route, Loader2 } from "lucide-react";
+import { ArrowUpRight, Route as RouteIcon } from "lucide-react";
+import prisma from "@/lib/prisma";
+import { requireUser } from "@/lib/session";
+import { formatMonths } from "@/data/routes";
+import { parseMonths } from "@/lib/pacing";
 import type { CareerSuggestion } from "@/lib/ai/schema";
-export type SavedPlan = {
-  id: string;
-  title: string;
-  career: CareerSuggestion;
-  completed: number[];
-  createdAt: string;
-};
-export default function MyRoadmaps() {
-  const [plans, setPlans] = useState<SavedPlan[] | null>(null);
-  const [error, setError] = useState("");
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/plans", { signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const b = await r.json();
-        setPlans(b.plans);
-        setError("");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setError("Impossible de charger tes parcours.");
-      });
-    return () => controller.abort();
-  }, [retry]);
+
+export const metadata = { title: "Mes parcours" };
+
+export default async function MyRoadmaps() {
+  const session = await requireUser("/dashboard/my-roadmaps");
+  const rows = await prisma.savedPlan.findMany({
+    where: { userId: session.user.id },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  const plans = rows.map((p) => {
+    const career = p.career as unknown as CareerSuggestion;
+    const done = p.completed.filter((i) => i < career.steps.length);
+    const next = career.steps.find((_, i) => !done.includes(i));
+    const remaining = career.steps.reduce(
+      (n, s, i) => (done.includes(i) ? n : n + parseMonths(s.duration)),
+      0,
+    );
+    return { id: p.id, title: p.title, career, done: done.length, total: career.steps.length, next, remaining };
+  });
+  const doneSteps = plans.reduce((n, p) => n + p.done, 0);
+  const allSteps = plans.reduce((n, p) => n + p.total, 0);
+  const focus = plans.find((p) => p.next && p.done > 0) ?? plans.find((p) => p.next);
+
   return (
     <>
-      <div className="plan-title-row">
+      <header className="ws-head">
         <div>
-          <p className="eyebrow">TON ESPACE</p>
-          <h1>La suite se dessine ici.</h1>
-          <p className="page-intro">
-            Retrouve tes parcours et avance à ton rythme.
-          </p>
+          <h1 className="display-sm">La suite se dessine ici.</h1>
+          {plans.length > 0 && (
+            <p className="lead dim num" style={{ marginTop: 16 }}>
+              {plans.length} parcours · {doneSteps} / {allSteps} étapes franchies
+            </p>
+          )}
         </div>
-        <Link href="/dashboard/roadmap/new" className="button button-small">
-          Nouveau parcours <ArrowUpRight size={17} />
+        <Link href="/dashboard/roadmap/new" className="btn">
+          Nouvelle analyse <ArrowUpRight size={18} aria-hidden />
         </Link>
-      </div>
-      {error ? (
-        <div className="error-message" role="alert">
-          {error}{" "}
-          <button className="underline" onClick={() => setRetry((n) => n + 1)}>
-            Réessayer
-          </button>
-        </div>
-      ) : !plans ? (
-        <div className="loading-panel" role="status">
-          <Loader2 className="animate-spin" />
-          Chargement de tes parcours…
-        </div>
-      ) : plans.length === 0 ? (
-        <section className="empty-panel">
-          <Route size={36} />
-          <h2>Tout commence par une piste.</h2>
-          <p>
-            Tu n’as pas encore de parcours enregistré. Réponds aux questions
-            pour découvrir les métiers qui te ressemblent.
+      </header>
+
+      {plans.length === 0 ? (
+        <section className="empty" data-ui>
+          <RouteIcon size={40} aria-hidden />
+          <h2 className="h3">Tout commence par une piste.</h2>
+          <p className="dim">
+            Réponds aux questions pour découvrir quatre métiers qui te ressemblent, ou explore un parcours
+            tout prêt.
           </p>
-          <Link href="/dashboard/roadmap/new" className="button">
-            Trouver ma voie <ArrowUpRight size={18} />
-          </Link>
+          <div className="hero-actions" style={{ justifyContent: "center" }}>
+            <Link href="/dashboard/roadmap/new" className="btn">
+              Trouver ma voie <ArrowUpRight size={18} aria-hidden />
+            </Link>
+            <Link href="/parcours" className="btn btn--ghost">
+              Voir les parcours
+            </Link>
+          </div>
         </section>
       ) : (
-        <div className="plan-list">
-          {plans.map((plan) => (
-            <Link
-              href={`/dashboard/my-roadmaps/${plan.id}`}
-              className="plan-card"
-              key={plan.id}
-            >
-              <div className="flex justify-between text-primary">
-                <Route size={22} />
-                <ArrowUpRight size={20} />
-              </div>
-              <h2>{plan.title}</h2>
-              <p>{plan.career.description.overview}</p>
-              <p className="mt-5">
-                {plan.completed.length} / {plan.career.steps.length} étapes
-                terminées
-              </p>
+        <>
+          {focus?.next && (
+            <Link href={`/dashboard/my-roadmaps/${focus.id}`} className="focus-card" data-reveal>
+              <span className="dim">Ta prochaine étape</span>
+              <strong>{focus.next.title}</strong>
+              <span className="dim">
+                {focus.title} · {focus.next.duration}
+              </span>
+              <ArrowUpRight size={28} aria-hidden />
             </Link>
-          ))}
-        </div>
+          )}
+          <ul className="plan-grid">
+            {plans.map((p) => (
+              <li key={p.id}>
+                <Link href={`/dashboard/my-roadmaps/${p.id}`} className="plan-card" data-reveal>
+                  <h2>{p.title}</h2>
+                  <p className="dim clamp-3">{p.career.description.overview}</p>
+                  <div
+                    className="bar"
+                    role="img"
+                    aria-label={`${p.done} étapes terminées sur ${p.total}`}
+                  >
+                    <i style={{ width: `${(p.done / p.total) * 100}%` }} />
+                  </div>
+                  <p className="plan-foot num">
+                    <span>
+                      {p.done} / {p.total} étapes
+                    </span>
+                    <span>
+                      {p.next ? `≈ ${formatMonths(Math.round(p.remaining * 10) / 10)} restants` : "Terminé"}
+                    </span>
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
