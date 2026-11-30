@@ -12,7 +12,10 @@ const messages = [
 export default function SurveyLoader() {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setI((n) => Math.min(n + 1, messages.length - 1)), 2600);
+    const t = setInterval(
+      () => setI((n) => Math.min(n + 1, messages.length - 1)),
+      2600,
+    );
     return () => clearInterval(t);
   }, []);
   return (
@@ -21,7 +24,11 @@ export default function SurveyLoader() {
         <i />
       </div>
       <h1 className="display-sm">On relie les points.</h1>
-      <p className="lead dim" key={i} style={{ animation: "fade-up .6s var(--ease) both" }}>
+      <p
+        className="lead"
+        key={i}
+        style={{ animation: "fade-up .6s var(--ease) both" }}
+      >
         {messages[i]}
       </p>
       <p className="help">Cela prend généralement entre 5 et 20 secondes.</p>

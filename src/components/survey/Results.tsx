@@ -1,9 +1,16 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowUpRight, Loader2, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, Loader2, Pencil } from "lucide-react";
 import type { CareerSuggestion } from "@/lib/ai/schema";
+import {
+  Button,
+  BulletList,
+  ChipList,
+  Notice,
+  ResourceList,
+} from "@/components/ui";
 
+/** Master-detail comparison of the four suggestions; any number can be saved. */
 export default function Results({
   data,
   analysisId,
@@ -13,9 +20,9 @@ export default function Results({
   analysisId: string;
   onRestart: () => void;
 }) {
-  const router = useRouter();
   const [active, setActive] = useState(0);
   const [saving, setSaving] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const career = data[active];
 
@@ -31,30 +38,34 @@ export default function Results({
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
-      router.push(`/dashboard/my-roadmaps/${body.plan.id}`);
-      router.refresh();
+      setSaved((s) => ({ ...s, [careerId]: body.plan.id }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
+    } finally {
       setSaving(null);
     }
   }
 
+  const savedId = saved[career.id];
+
   return (
     <section className="results" aria-labelledby="results-title">
       <h1 id="results-title" className="display-sm">
-        Quatre chemins. À toi de choisir.
+        Quatre pistes pour toi.
       </h1>
-      <p className="lead dim" style={{ marginTop: 20, maxWidth: "50ch" }}>
-        Voici quatre pistes adaptées à tes réponses. Compare-les, puis enregistre celle qui t’attire pour
-        suivre ses étapes.
+      <p className="lead" style={{ marginTop: "var(--s4)" }}>
+        Compare-les, puis enregistre celles qui t’attirent pour suivre leurs
+        étapes. Tu peux en garder plusieurs.
       </p>
-      {error && (
-        <p className="notice error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
+
       <div className="results-grid">
-        <div className="pistes" role="tablist" aria-label="Pistes proposées" aria-orientation="vertical">
+        <div
+          className="pistes"
+          role="tablist"
+          aria-label="Pistes proposées"
+          aria-orientation="vertical"
+        >
           {data.map((c, i) => (
             <button
               key={c.id}
@@ -68,6 +79,16 @@ export default function Results({
               <strong>{c.title}</strong>
               <span className="num">
                 {c.duration} · {c.steps.length} étapes
+                {saved[c.id] && (
+                  <>
+                    {" · "}
+                    <Check
+                      size={14}
+                      aria-label="enregistrée"
+                      style={{ display: "inline", verticalAlign: "-2px" }}
+                    />
+                  </>
+                )}
               </span>
             </button>
           ))}
@@ -80,29 +101,35 @@ export default function Results({
           role="tabpanel"
           aria-labelledby={`tab-${career.id}`}
         >
-          <h2 className="h2" style={{ fontSize: "clamp(2.2rem,4.6vw,4.4rem)" }}>
-            {career.title}
-          </h2>
-          <p className="lead" style={{ marginTop: 20 }}>
-            {career.description.overview}
-          </p>
-          <ul className="prereq" aria-label="Compétences clés" style={{ marginTop: 24 }}>
-            {career.description.skills.map((s) => (
-              <li className="chip" key={s}>
-                {s}
-              </li>
-            ))}
-          </ul>
+          <h2 className="h2">{career.title}</h2>
+          {career.why && (
+            <p className="why">
+              <b>Pourquoi toi</b>
+              {career.why}
+            </p>
+          )}
+          <p className="lead">{career.description.overview}</p>
+          <ChipList
+            items={career.description.skills}
+            label="Compétences clés"
+          />
+          {career.regulated && (
+            <Notice>
+              Métier réglementé : un diplôme précis est obligatoire. Vérifie les
+              conditions d’accès officielles.
+            </Notice>
+          )}
 
           <div className="piste-cols">
             <div>
               <h3 className="h3">Au quotidien</h3>
-              <p className="dim">{career.description.environment}</p>
-              <ul className="day-list">
-                {[...career.description.missions, ...career.description.responsibilities].map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+              <p className="muted">{career.description.environment}</p>
+              <BulletList
+                items={[
+                  ...career.description.missions,
+                  ...career.description.responsibilities,
+                ]}
+              />
             </div>
             <div>
               <h3 className="h3">Les premières étapes</h3>
@@ -117,41 +144,54 @@ export default function Results({
             </div>
           </div>
 
-          <p className="dim">
-            <b className="paint">Prérequis :</b> {career.prerequisites.join(", ")}. {career.salary}
-          </p>
-          <ul className="res-inline">
-            {career.resources.map((r) => (
-              <li key={r.href}>
-                <a className="link" href={r.href} target="_blank" rel="noopener noreferrer">
-                  {r.name} <ExternalLink size={14} aria-hidden />
-                  <span className="sr-only"> (nouvel onglet)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {career.prerequisites.length > 0 && (
+            <div className="piste-block">
+              <h3 className="h3">Pour commencer</h3>
+              <ChipList items={career.prerequisites} label="Prérequis" />
+            </div>
+          )}
+          <div className="piste-block">
+            <h3 className="h3">Sources officielles</h3>
+            <ResourceList items={career.resources} />
+            <p className="help">{career.salary}</p>
+          </div>
 
           <div className="piste-actions">
-            <button className="btn" disabled={saving !== null} onClick={() => void save(career.id)}>
-              {saving === career.id ? (
-                <>
-                  <Loader2 className="spin" size={18} aria-hidden /> Enregistrement…
-                </>
-              ) : (
-                <>
-                  Choisir ce parcours <ArrowUpRight size={18} aria-hidden />
-                </>
-              )}
-            </button>
-            <button className="link dim" onClick={onRestart}>
-              Revoir mes réponses
-            </button>
+            {savedId ? (
+              <Button
+                href={`/dashboard/my-roadmaps/${savedId}`}
+                iconEnd={<ArrowRight size={18} aria-hidden />}
+              >
+                Ouvrir mon parcours
+              </Button>
+            ) : (
+              <Button
+                disabled={saving !== null}
+                onClick={() => void save(career.id)}
+                icon={
+                  saving === career.id ? (
+                    <Loader2 className="spin" size={18} aria-hidden />
+                  ) : undefined
+                }
+              >
+                {saving === career.id
+                  ? "Enregistrement…"
+                  : "Enregistrer ce parcours"}
+              </Button>
+            )}
+            <Button
+              variant="text"
+              icon={<Pencil size={16} aria-hidden />}
+              onClick={onRestart}
+            >
+              Modifier mes réponses
+            </Button>
           </div>
         </article>
       </div>
-      <p className="help">
-        Ces pistes sont générées par IA. Les durées sont indicatives ; vérifie les conditions d’accès aux
-        formations.
+      <p className="help" style={{ marginTop: "var(--s6)" }}>
+        Pistes générées par IA à partir de tes réponses. Les durées sont
+        indicatives ; vérifie les conditions d’accès aux formations.
       </p>
     </section>
   );
