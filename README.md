@@ -48,7 +48,13 @@ Les modèles sont remplaçables par variables d’environnement. Références : 
 
 ## Coût des tokens et fiabilité
 
-Une génération fournit les quatre métiers **et leurs étapes** : enregistrer un parcours ne déclenche aucun autre appel IA. Le prompt est compact, les sorties bornées et le raisonnement réduit. Le résultat est validé côté serveur avant enregistrement (champs, étapes, ressources HTTPS).
+Une génération fournit les quatre métiers **et leurs étapes** : enregistrer un parcours ne déclenche aucun autre appel IA. Pour réduire les tokens sans perdre en crédibilité :
+
+- **Entrée compacte** : chaque question porte une clé courte (`key`) envoyée à la place de l’intitulé complet ; le genre n’est jamais transmis.
+- **Sortie compacte** : le modèle répond avec un schéma court (`title`, `why`, `overview`, `env`, `missions`, `skills`, `prereq`, `regulated`, `steps[t,d,dur]`), sans URL, sans salaire et sans durée totale.
+- **Dérivé côté serveur** : la durée totale est la somme des étapes, la mention salaire est fixe, et les ressources sont des liens officiels vérifiés (Onisep, France Travail, CPF ou CIDJ). Aucun lien inventé.
+- **Validation stricte** : quatre métiers distincts, 3 à 6 étapes, longueurs bornées ; sinon le provider suivant est essayé.
+- **Récapitulatif avant analyse** : l’utilisateur relit ses réponses, ce qui évite les appels gaspillés.
 
 Les analyses identiques sont réutilisées depuis PostgreSQL, séparément pour chaque compte. Les générations simultanées identiques sont regroupées dans un même processus ; les nouveaux profils sont limités à cinq par heure et par utilisateur. Le questionnaire reste rempli après une erreur et permet de réessayer. Les réponses ne sont pas conservées dans le stockage du navigateur ; le genre n’est pas transmis à l’IA.
 
@@ -58,15 +64,19 @@ Les parcours appartiennent à leur compte ; les API vérifient la session et la 
 
 ## Produit
 
-- **Accueil** : hero WebGL (route en perspective générée par un seul fragment shader, sans géométrie ni texture), planificateur de destination interactif, présentation épinglée au défilement (Lenis + GSAP).
+- **Accueil** : carte topographique 3D où la route se trace à travers les quatre étapes du produit, planificateur de destination, présentation épinglée au défilement (Lenis + GSAP).
 - **`/boussole`** : six questions, classement des six parcours dans le navigateur. Aucun appel IA, aucun compte, résultat partageable par lien.
 - **`/parcours` et `/parcours/[slug]`** : parcours publics prégénérés, progression enregistrée localement, date de départ avec échéances, export calendrier (.ics), checklist copiable, impression propre.
-- **Analyse sur-mesure** (compte requis) : questionnaire clavier (touches 1 à 9, avancée automatique), quatre pistes comparables, parcours enregistré avec suivi serveur et rythme personnel.
+- **Analyse sur-mesure** (compte requis) : questionnaire au clavier (touches 1 à 9, avancée automatique), récapitulatif modifiable avant l’appel IA, quatre pistes comparables avec « pourquoi toi », enregistrement de plusieurs pistes, carte du parcours et suivi serveur.
 - **SEO** : métadonnées par page, Open Graph dynamique par parcours, `sitemap.xml`, `robots.txt`, manifeste, JSON-LD (WebSite, FAQPage, HowTo, BreadcrumbList), pages privées en `noindex`. Définir `NEXT_PUBLIC_SITE_URL` en production.
 
 ## Interface et performance
 
-Palette bitume / jaune signalétique, Cabinet Grotesk et Satoshi servis localement. Pages publiques statiques ; l’espace privé est rendu côté serveur avec garde de session (aucun écran de chargement client). GSAP, Lenis et le shader sont chargés après l’hydratation, mis en pause hors écran, et désactivés avec `prefers-reduced-motion`. Le contenu reste visible sans JavaScript. Le rendu 3D est calculé à résolution réduite et libère son contexte WebGL au démontage.
+Palette bitume / jaune signalétique, Cabinet Grotesk et Satoshi servis localement. Grille de 8 px, cinq tailles de texte, cibles d’au moins 44 px (WCAG 2.5.8), focus toujours visible, une seule action principale par écran (loi de Hick), mouvement désactivé avec `prefers-reduced-motion`.
+
+- **Design system** : `src/styles/base.css` (tokens et primitives) et `src/components/ui` (`Button`, `Section`, `PageHeader`, `StatRow`, `ChipList`, `BulletList`, `Notice`, `Field`, `ProgressBar`, `EmptyState`, `ResourceList`).
+- **3D** : `src/components/three/TopoMap.tsx` dessine une carte topographique en WebGL2 brut (lignes de niveau anti-crénelées, route qui se trace, jalons et étiquettes HTML projetées). Réutilisée par le hero et par `RouteMap`, qui trace chaque parcours jusqu’à la prochaine étape (« tu es ici »). Rendu mis en pause hors écran, image fixe en mouvement réduit, repli SVG sans WebGL2.
+- Pages publiques statiques ; espace privé rendu côté serveur avec garde de session. GSAP et Lenis sont chargés après l’hydratation.
 
 ## Vérification et production
 
