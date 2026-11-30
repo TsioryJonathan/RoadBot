@@ -4,18 +4,21 @@ export const questionList: Record<string, SurveyQuestion[]> = {
   student: [
     {
       id: "q1",
+      key: "âge",
       question: "Quel est ton âge ?",
       type: "single",
       options: ["<12", "12-15", "16-18", "19-22", ">22"],
     },
     {
       id: "q2",
+      key: "genre",
       question: "Quel est ton genre ?",
       type: "single",
       options: ["Femme", "Homme", "Non-binaire", "Préfère ne pas dire"],
     },
     {
       id: "q3",
+      key: "matières préférées",
       question: "Quels domaines scolaires t'intéressent le plus ?",
       type: "multi",
       options: [
@@ -31,18 +34,21 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q4",
+      key: "seul ou en groupe",
       question: "Préféres-tu travailler seul ou en groupe ?",
       type: "single",
       options: ["Seul", "En groupe"],
     },
     {
       id: "q5",
+      key: "problèmes complexes",
       question: "Aimes-tu résoudre des problèmes complexes ?",
       type: "single",
       options: ["Oui, beaucoup", "Oui, parfois", "Non"],
     },
     {
       id: "q6",
+      key: "environnement souhaité",
       question: "Quel type d'environnement de travail te plaît le plus ?",
       type: "single",
       options: [
@@ -56,18 +62,21 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q7",
+      key: "aisance numérique",
       question: "Es-tu à l'aise avec les outils numériques et la technologie ?",
       type: "single",
       options: ["Très à l'aise", "À l'aise", "Peu à l'aise", "Pas du tout"],
     },
     {
       id: "q8",
+      key: "rythme",
       question: "Quel rythme de travail préfères-tu ?",
       type: "single",
       options: ["Stable et régulier", "Intense par période", "Flexible"],
     },
     {
       id: "q9",
+      key: "motivation",
       question: "Quelle est ta motivation principale pour choisir un métier ?",
       type: "single",
       options: [
@@ -81,12 +90,14 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q10",
+      key: "projets ou stages",
       question: "As-tu déjà fait des projets ou stages qui t'ont plu ?",
       type: "single",
       options: ["Oui, plusieurs", "Oui, un peu", "Non"],
     },
     {
       id: "q11",
+      key: "style d'apprentissage",
       question: "Comment décrirais-tu ton style d'apprentissage ?",
       type: "single",
       options: [
@@ -98,18 +109,21 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q12",
+      key: "chiffres et données",
       question: "Aimes-tu travailler avec des chiffres et des données ?",
       type: "single",
       options: ["Oui beaucoup", "Oui, un peu", "Non"],
     },
     {
       id: "q13",
+      key: "aider et collaborer",
       question: "Aimes-tu aider les autres et collaborer sur des projets ?",
       type: "single",
       options: ["Oui, beaucoup", "Oui, parfois", "Non"],
     },
     {
       id: "q14",
+      key: "langues",
       question: "Quelles langues parles-tu couramment ?",
       type: "multi",
       options: [
@@ -123,6 +137,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q15",
+      key: "à propos",
       question:
         "Parle-nous un peu plus de toi et de tes centres d'intérêt (facultatif)",
       type: "text",
@@ -132,12 +147,14 @@ export const questionList: Record<string, SurveyQuestion[]> = {
   professional: [
     {
       id: "q1",
+      key: "âge",
       question: "Quel est ton âge ?",
       type: "single",
       options: ["<22", "22-30", "31-40", "41-50", "51+"],
     },
     {
       id: "q2",
+      key: "domaine actuel",
       question: "Quel est ton domaine professionnel actuel ?",
       type: "single",
       options: [
@@ -151,6 +168,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q3",
+      key: "apprécie au travail",
       question: "Qu'apprécies-tu le plus dans ton travail actuel ?",
       type: "multi",
       options: [
@@ -164,12 +182,14 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q4",
+      key: "ouverture au changement",
       question: "Es-tu ouvert à changer totalement de domaine ?",
       type: "single",
       options: ["Oui, sans hésiter", "Oui, avec réflexion", "Non"],
     },
     {
       id: "q5",
+      key: "environnement souhaité",
       question: "Quel type d'environnement de travail te plaît le plus ?",
       type: "single",
       options: [
@@ -182,12 +202,14 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q6",
+      key: "rythme",
       question: "Quel rythme de travail préfères-tu ?",
       type: "single",
       options: ["Stable et régulier", "Intense par période", "Flexible"],
     },
     {
       id: "q7",
+      key: "compétences à développer",
       question: "Quelles compétences souhaites-tu développer ?",
       type: "multi",
       options: [
@@ -200,6 +222,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q8",
+      key: "motivation",
       question: "Quelle est ta motivation principale pour évoluer ?",
       type: "single",
       options: [
@@ -212,12 +235,14 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q9",
+      key: "seul ou en équipe",
       question: "Aimes-tu travailler seul ou en équipe ?",
       type: "single",
       options: ["Seul", "En équipe"],
     },
     {
       id: "q10",
+      key: "style de travail",
       question: "Comment décrirais-tu ton style de travail ?",
       type: "single",
       options: [
@@ -229,6 +254,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q11",
+      key: "aisance numérique",
       question:
         "Es-tu à l'aise avec les nouvelles technologies et outils digitaux ?",
       type: "single",
@@ -236,18 +262,21 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q12",
+      key: "salaire actuel",
       question: "Quel est ton salaire actuel ?",
       type: "single",
       options: ["<1000€", "1000-2000€", "2000-3000€", "3000-5000€", ">5000€"],
     },
     {
       id: "q13",
+      key: "contraintes",
       question:
         "As-tu des contraintes importantes (déplacement, famille, temps) ?",
       type: "text",
     },
     {
       id: "q14",
+      key: "langues",
       question: "Quelles langues parles-tu couramment ?",
       type: "multi",
       options: [
@@ -261,6 +290,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
     },
     {
       id: "q15",
+      key: "à propos",
       question:
         "Décris en quelques lignes ce qui te passionne et motive dans ton travail (facultatif)",
       type: "text",

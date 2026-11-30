@@ -36,17 +36,30 @@ export function schedule(
 }
 
 export const fmtDay = (d: Date) =>
-  d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 export const fmtMonth = (d: Date) =>
   d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const icsDate = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
-const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
+const icsDate = (d: Date) =>
+  `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+const esc = (s: string) =>
+  s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
 
 /** All-day calendar events, one per step deadline. */
-export function buildIcs(title: string, milestones: Milestone[], uidSeed: string): string {
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+export function buildIcs(
+  title: string,
+  milestones: Milestone[],
+  uidSeed: string,
+): string {
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+/, "");
   const events = milestones.map((m, i) => {
     const next = new Date(m.end);
     next.setDate(next.getDate() + 1);

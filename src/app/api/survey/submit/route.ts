@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { questionList } from "@/data/surveyQuestion/questionList";
-import { parseSurveyResult, type SurveyInput } from "@/lib/ai/schema";
+import { fromModel, type SurveyInput } from "@/lib/ai/schema";
 import { AIError, generateWithFallback } from "@/lib/ai/providers";
 import { CAREER_PROMPT } from "@/lib/ai/prompt";
 
@@ -65,17 +65,16 @@ export async function POST(request: Request) {
           { error: "Complète les questions avant de continuer." },
           { status: 400 },
         );
-      // Gender is irrelevant for orientation; do not send it to providers.
-      if (question.question.includes("genre")) continue;
+      // Gender is irrelevant for orientation; never send it to providers.
+      if (question.key === "genre") continue;
+      // Short keys instead of full questions: same meaning, fewer input tokens.
       if (answer != null && answer !== "")
-        profile[question.question.replace(" (facultatif)", "")] = Array.isArray(
-          answer,
-        )
+        profile[question.key] = Array.isArray(answer)
           ? [...new Set(answer)].sort()
-          : answer;
+          : answer.trim();
     }
     const fingerprint = createHash("sha256")
-      .update("v1" + JSON.stringify(profile))
+      .update("v2" + JSON.stringify(profile))
       .digest("hex");
     const userId = session.user.id;
     const key = `${userId}:${fingerprint}`;
@@ -107,7 +106,7 @@ export async function POST(request: Request) {
       const { result } = await generateWithFallback(
         CAREER_PROMPT,
         JSON.stringify(profile),
-        parseSurveyResult,
+        (value) => fromModel(value, body.situation),
         request.signal,
       );
       const analysis = await prisma.surveyAnalysis.upsert({
