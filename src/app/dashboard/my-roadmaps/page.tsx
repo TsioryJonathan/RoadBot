@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Route as RouteIcon } from "lucide-react";
+import { ArrowUpRight, Columns2, Route as RouteIcon } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -76,12 +76,23 @@ export default async function MyRoadmaps() {
       <PageHeader
         title="La suite se dessine ici."
         actions={
-          <Button
-            href="/dashboard/roadmap/new"
-            iconEnd={<ArrowUpRight size={18} aria-hidden />}
-          >
-            Nouvelle analyse
-          </Button>
+          <>
+            {plans.length >= 2 && (
+              <Button
+                href="/dashboard/compare"
+                variant="ghost"
+                icon={<Columns2 size={18} aria-hidden />}
+              >
+                Comparer
+              </Button>
+            )}
+            <Button
+              href="/dashboard/roadmap/new"
+              iconEnd={<ArrowUpRight size={18} aria-hidden />}
+            >
+              Nouvelle analyse
+            </Button>
+          </>
         }
       >
         {plans.length > 0 && (

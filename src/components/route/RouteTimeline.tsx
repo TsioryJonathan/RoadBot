@@ -20,13 +20,16 @@ export default function RouteTimeline({
   disabled,
   milestones,
   renderExtra,
+  readOnly,
 }: {
   steps: TimelineStep[];
   completed: number[];
-  onToggle: (index: number) => void;
+  onToggle?: (index: number) => void;
   disabled?: boolean;
   milestones?: Milestone[] | null;
   renderExtra?: (index: number) => ReactNode;
+  /** Public view: non-interactive check marks. */
+  readOnly?: boolean;
 }) {
   const firstOpen = steps.findIndex((_, i) => !completed.includes(i));
   return (
@@ -40,17 +43,23 @@ export default function RouteTimeline({
             className={`tl-item ${done ? "is-done" : ""} ${current ? "is-current" : ""}`}
             data-reveal
           >
-            <button
-              type="button"
-              className="tl-check"
-              role="checkbox"
-              aria-checked={done}
-              aria-label={`${done ? "Rouvrir" : "Terminer"} l’étape : ${step.title}`}
-              disabled={disabled}
-              onClick={() => onToggle(i)}
-            >
-              <Check size={22} strokeWidth={3} aria-hidden />
-            </button>
+            {readOnly ? (
+              <span className="tl-check" aria-hidden>
+                <Check size={22} strokeWidth={3} aria-hidden />
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="tl-check"
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${done ? "Rouvrir" : "Terminer"} l’étape : ${step.title}`}
+                disabled={disabled}
+                onClick={() => onToggle?.(i)}
+              >
+                <Check size={22} strokeWidth={3} aria-hidden />
+              </button>
+            )}
             <div className="tl-body">
               <p className="tl-meta">
                 <span className="num">
@@ -62,6 +71,7 @@ export default function RouteTimeline({
                 {current && <strong>Prochaine étape</strong>}
               </p>
               <h3>{step.title}</h3>
+              {readOnly && done && <span className="sr-only">(terminée)</span>}
               <p className="tl-desc">{step.description}</p>
               {!!step.resources?.length && (
                 <ul className="tl-res">

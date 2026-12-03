@@ -18,6 +18,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
     career: plan.career as unknown as CareerSuggestion,
     completed: plan.completed,
     startedAt: plan.startedAt ? plan.startedAt.toISOString().slice(0, 10) : "",
+    shareToken: plan.shareToken,
   };
   return <PlanView initial={data} />;
 }

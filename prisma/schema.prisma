@@ -160,6 +160,8 @@ model SavedPlan {
   completed   Int[]    @default([])
   /// Day the user starts the route; step deadlines derive from it.
   startedAt   DateTime?
+  /// Unguessable token for the read-only public link; null when not shared.
+  shareToken  String?  @unique
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, sourceId])

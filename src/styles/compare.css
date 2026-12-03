@@ -1,0 +1,124 @@
+.compare-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--s4);
+  align-items: end;
+  margin-bottom: var(--s6);
+}
+.compare-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s4);
+  background: var(--tar);
+  border: 1px solid var(--kerb-hi);
+  border-radius: var(--radius-sm);
+  color: var(--paint);
+}
+.compare-form select:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.compare-wrap {
+  overflow-x: auto;
+}
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.compare th,
+.compare td {
+  padding: var(--s4) var(--s5);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--kerb);
+  overflow-wrap: anywhere;
+}
+.compare thead th {
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+}
+.compare thead th a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--paint);
+}
+.compare thead th a:hover {
+  color: var(--signal);
+}
+.compare thead th a:focus-visible,
+.compare-wrap:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.compare tbody th {
+  width: 20%;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--paint-dim);
+}
+.compare .num,
+.compare td {
+  font-variant-numeric: tabular-nums;
+}
+.compare-steps {
+  margin: 0;
+  padding-left: var(--s5);
+  display: grid;
+  gap: var(--s2);
+}
+.compare-steps small {
+  color: var(--paint-faint);
+}
+.compare-badge {
+  display: inline-block;
+  margin-left: var(--s2);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius-sm);
+  background: var(--signal-soft);
+  color: var(--signal);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.compare-prog {
+  display: grid;
+  gap: var(--s2);
+}
+
+@media (max-width: 720px) {
+  .compare-form {
+    grid-template-columns: 1fr;
+  }
+  .compare,
+  .compare tbody,
+  .compare tr,
+  .compare th,
+  .compare td {
+    display: block;
+    width: 100%;
+  }
+  .compare thead {
+    display: none;
+  }
+  .compare tbody tr {
+    padding: var(--s4) 0;
+    border-bottom: 1px solid var(--kerb);
+  }
+  .compare th,
+  .compare td {
+    border: 0;
+    padding: var(--s2) 0;
+  }
+  .compare tbody th {
+    width: 100%;
+  }
+  .compare td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--s1);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--paint-faint);
+  }
+}

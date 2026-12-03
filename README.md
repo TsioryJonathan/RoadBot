@@ -70,6 +70,8 @@ Les parcours appartiennent à leur compte ; les API vérifient la session et la 
 - **Analyse sur-mesure** (compte requis) : questionnaire au clavier (touches 1 à 9, avancée automatique), récapitulatif modifiable avant l’appel IA, quatre pistes comparables avec « pourquoi toi », enregistrement de plusieurs pistes, carte du parcours et suivi serveur.
 - **Tableau de bord** : prochaine étape mise en avant, échéances à venir et étapes en retard sur tous les parcours. La date de départ est enregistrée sur le compte (migrée automatiquement depuis l’ancien stockage local).
 - **Questions à l’IA sur une étape** : « Explique-moi cette étape » (réponse mise en cache sur l’étape, gratuite ensuite) ou « Adapter l’étape » à une contrainte personnelle. Seule cette étape est régénérée et la durée totale est recalculée. Limite : 20 questions par heure et par compte.
+- **Comparer** (`/dashboard/compare`) : deux parcours enregistrés côte à côte (durée, étapes, progression, diplôme réglementé, compétences, prérequis).
+- **Partage en lecture seule** (`/partage/[jeton]`) : lien non devinable (128 bits), révocable à tout moment, non indexé. Le lien montre les étapes et la progression, jamais la date de départ, les questions à l’IA ni le compte.
 - **SEO** : métadonnées par page, Open Graph dynamique par parcours, `sitemap.xml`, `robots.txt`, manifeste, JSON-LD (WebSite, FAQPage, HowTo, BreadcrumbList), pages privées en `noindex`. Définir `NEXT_PUBLIC_SITE_URL` en production.
 
 ## Interface et performance

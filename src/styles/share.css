@@ -1,0 +1,42 @@
+.share-link {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+.share-url {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  background: var(--raised);
+  color: var(--paint);
+  border: 1px solid var(--kerb-hi);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-overflow: ellipsis;
+}
+.share-url:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.share-cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--s5);
+  margin-block: var(--s8) var(--section);
+  padding: var(--s7) var(--s6);
+  background: var(--tar);
+  border: 1px solid var(--kerb);
+  border-radius: var(--radius);
+}
+.share-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+}

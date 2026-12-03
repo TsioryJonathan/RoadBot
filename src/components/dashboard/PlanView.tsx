@@ -18,6 +18,7 @@ import RouteMap from "@/components/route/RouteMap";
 import RouteTimeline from "@/components/route/RouteTimeline";
 import ProgressRing from "@/components/route/ProgressRing";
 import RouteTools from "@/components/route/RouteTools";
+import ShareLink from "@/components/dashboard/ShareLink";
 import StepAsk from "@/components/dashboard/StepAsk";
 
 export type PlanData = {
@@ -26,6 +27,7 @@ export type PlanData = {
   career: CareerSuggestion;
   completed: number[];
   startedAt: string;
+  shareToken: string | null;
 };
 
 export default function PlanView({ initial }: { initial: PlanData }) {
@@ -187,6 +189,7 @@ export default function PlanView({ initial }: { initial: PlanData }) {
           <p className="help">
             Ta date de début est enregistrée sur ton compte.
           </p>
+          <ShareLink planId={plan.id} initialToken={plan.shareToken} />
         </aside>
       </div>
 
