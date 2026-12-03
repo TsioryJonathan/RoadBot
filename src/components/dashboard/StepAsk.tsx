@@ -79,6 +79,11 @@ export default function StepAsk({
       </Button>
       {open && (
         <div className="ask-panel" id={panelId}>
+          {step.explain && (
+            <p className="ask-answer" aria-live="polite">
+              {step.explain}
+            </p>
+          )}
           {!step.explain && (
             <Button
               variant="ghost"
@@ -113,11 +118,6 @@ export default function StepAsk({
               {busy === "adapt" ? "Réflexion…" : "Adapter l’étape"}
             </Button>
           </form>
-          {step.explain && (
-            <p className="ask-answer" aria-live="polite">
-              {step.explain}
-            </p>
-          )}
         </div>
       )}
     </div>

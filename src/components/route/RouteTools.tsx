@@ -14,7 +14,6 @@ import { formatMonths } from "@/data/routes";
 
 type S = { title: string; months: number; duration: string };
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Start date + pacing + calendar export. Stored on this device only. */
 export function usePacing(storageKey: string, steps: S[]) {
@@ -72,7 +71,6 @@ export default function RouteTools({
         <input
           type="date"
           value={start}
-          min={today()}
           onChange={(e) => setStart(e.target.value)}
         />
       </Field>

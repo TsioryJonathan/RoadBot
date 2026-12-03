@@ -456,25 +456,46 @@
 }
 .upcoming-list {
   display: grid;
-  gap: var(--s2);
-}
-.upcoming-item {
-  display: grid;
-  gap: var(--s1);
-  min-height: 44px;
-  padding: var(--s3) var(--s4);
   background: var(--tar);
   border-radius: var(--radius);
+  overflow: hidden;
+}
+.upcoming-list li + li {
+  border-top: 1px solid var(--kerb);
+}
+/* One compact row per deadline: date | step | plan. */
+.upcoming-item {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s3);
+  min-height: 44px;
+  padding: var(--s2) var(--s4);
   transition: background-color var(--t);
+}
+.upcoming-item strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .upcoming-item:hover {
   background: var(--kerb);
 }
 .upcoming-item:focus-visible {
   outline: 2px solid var(--signal);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  .upcoming-item {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .upcoming-item strong {
+    white-space: normal;
+  }
 }
 .upcoming-date {
+  white-space: nowrap;
   font-size: var(--fs-small);
   color: var(--paint-dim);
 }
