@@ -18,6 +18,8 @@ npm run dev
 
 `BETTER_AUTH_SECRET` doit contenir au moins 32 caractères aléatoires (`openssl rand -base64 32`). Définir `BETTER_AUTH_URL` avec l’URL réelle du site en production. L’authentification e-mail / mot de passe fonctionne sans GitHub ; le bouton GitHub apparaît uniquement si ses deux variables sont renseignées.
 
+**E-mails et comptes.** Les e-mails (réinitialisation du mot de passe, confirmation d’adresse) passent par [Resend](https://resend.com) : renseigner `RESEND_API_KEY` et `EMAIL_FROM` avec un domaine vérifié chez Resend. Dès que l’envoi est configuré, la confirmation d’adresse devient obligatoire : un compte non confirmé reçoit un nouveau lien à la connexion. Sans configuration, la confirmation n’est pas exigée et, en développement, les liens s’affichent dans la console du serveur. Les liens de réinitialisation expirent après une heure et déconnectent les autres sessions ; les liens de confirmation, après 24 heures. Google apparaît uniquement si `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` sont définis (URI de redirection : `<site>/api/auth/callback/google`).
+
 ## Providers IA et rotation
 
 Configuration recommandée : services gratuits en premier, DeepSeek en dernier recours.

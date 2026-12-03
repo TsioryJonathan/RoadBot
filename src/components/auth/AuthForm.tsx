@@ -1,20 +1,41 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff, Loader2, Github } from "lucide-react";
 import { Button, Field, Notice, PageHeader } from "@/components/ui";
-import { signIn, signUp, signInWithGithub } from "@/lib/auth-client";
+import { toast } from "sonner";
+import {
+  signIn,
+  signUp,
+  sendVerificationEmail,
+  signInWithProvider,
+} from "@/lib/auth-client";
 
 /** Only same-origin relative paths: blocks open redirects through ?next=. */
 const safeNext = (value: string | null) =>
   value && /^\/(?![/\\])/.test(value) ? value : "/dashboard/my-roadmaps";
 
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
+      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z" />
+      <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z" />
+      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z" />
+    </svg>
+  );
+}
+
+const RESEND_DELAY = 30;
+
 export default function AuthForm({
   register = false,
   githubEnabled = false,
+  googleEnabled = false,
 }: {
   register?: boolean;
   githubEnabled?: boolean;
+  googleEnabled?: boolean;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -22,11 +43,48 @@ export default function AuthForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [show, setShow] = useState(false);
+  const [unverified, setUnverified] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const resetDone = !register && params.get("reset") === "1";
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  async function resend(email: string) {
+    setCooldown(RESEND_DELAY);
+    try {
+      const res = await sendVerificationEmail({
+        email,
+        callbackURL: "/dashboard",
+      });
+      if (res.error) throw new Error();
+      toast.success("Lien renvoyé.");
+    } catch {
+      setCooldown(0);
+      toast.error("Envoi impossible. Réessaie dans un instant.");
+    }
+  }
+
+  async function provider(name: "google" | "github") {
+    setLoading(true);
+    try {
+      const res = await signInWithProvider(name);
+      if (res?.error) throw new Error();
+    } catch {
+      setError(`Connexion ${name === "google" ? "Google" : "GitHub"} indisponible.`);
+      setLoading(false);
+    }
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setUnverified("");
     const data = new FormData(e.currentTarget);
     const email = String(data.get("email"));
     const password = String(data.get("password"));
@@ -40,11 +98,20 @@ export default function AuthForm({
           })
         : await signIn.email({ email, password });
       if (res.error) {
+        if (!register && res.error.status === 403) {
+          setUnverified(email);
+          return;
+        }
         setError(
           register
             ? "Impossible de créer le compte. Vérifie tes informations ou utilise une autre adresse."
             : "Adresse ou mot de passe incorrect.",
         );
+        return;
+      }
+      if (register && !res.data?.token) {
+        setSentTo(email);
+        setCooldown(RESEND_DELAY);
         return;
       }
       router.push(next);
@@ -58,6 +125,33 @@ export default function AuthForm({
 
   const other = `${register ? "/login" : "/register"}${next !== "/dashboard/my-roadmaps" ? `?next=${encodeURIComponent(next)}` : ""}`;
 
+  const resendButton = (email: string) => (
+    <Button
+      variant="text"
+      disabled={cooldown > 0}
+      onClick={() => resend(email)}
+    >
+      {cooldown > 0 ? `Renvoyer le lien (${cooldown} s)` : "Renvoyer le lien"}
+    </Button>
+  );
+
+  if (sentTo) {
+    return (
+      <div className="auth-card">
+        <PageHeader
+          title="Vérifie ta boîte mail."
+          lead={`Nous avons envoyé un lien de confirmation à ${sentTo}. Il est valable 24 heures.`}
+        />
+        <p>{resendButton(sentTo)}</p>
+        <p className="muted auth-switch">
+          <Button variant="text" className="accent" href="/login">
+            Retour à la connexion
+          </Button>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="auth-card">
       <PageHeader
@@ -69,6 +163,11 @@ export default function AuthForm({
         }
       />
       <form onSubmit={submit} className="form">
+        {resetDone && (
+          <Notice tone="success">
+            Mot de passe modifié. Connecte-toi avec le nouveau.
+          </Notice>
+        )}
         {register && (
           <>
             <Field label="Ton nom">
@@ -112,6 +211,22 @@ export default function AuthForm({
             </button>
           </span>
         </Field>
+        {!register && (
+          <div className="auth-forgot">
+            <Button variant="text" className="accent" href="/forgot-password">
+              Mot de passe oublié ?
+            </Button>
+          </div>
+        )}
+        {unverified && (
+          <Notice
+            tone="info"
+            action={resendButton(unverified)}
+          >
+            Confirme d’abord ton adresse : nous venons de te renvoyer un lien à{" "}
+            {unverified}.
+          </Notice>
+        )}
         {error && <Notice tone="error">{error}</Notice>}
         <Button
           type="submit"
@@ -127,22 +242,24 @@ export default function AuthForm({
           {loading ? undefined : register ? "Créer mon compte" : "Me connecter"}
         </Button>
       </form>
+      {googleEnabled && (
+        <Button
+          variant="ghost"
+          className="btn--block"
+          disabled={loading}
+          icon={<GoogleIcon />}
+          onClick={() => provider("google")}
+        >
+          Continuer avec Google
+        </Button>
+      )}
       {githubEnabled && (
         <Button
           variant="ghost"
           className="btn--block"
           disabled={loading}
           icon={<Github size={18} aria-hidden />}
-          onClick={async () => {
-            setLoading(true);
-            try {
-              const res = await signInWithGithub();
-              if (res.error) throw new Error();
-            } catch {
-              setError("Connexion GitHub indisponible.");
-              setLoading(false);
-            }
-          }}
+          onClick={() => provider("github")}
         >
           Continuer avec GitHub
         </Button>

@@ -1186,3 +1186,9 @@
     height: 340px;
   }
 }
+
+.auth-forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+}
