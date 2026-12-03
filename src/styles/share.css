@@ -45,3 +45,29 @@
   max-width: 720px;
   padding-block: 64px;
 }
+
+.plan-extra > .plan-market {
+  grid-column: 1 / -1;
+}
+.plan-market .job-offers {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-market .job-offers li {
+  display: grid;
+  gap: var(--s2, 4px);
+}
+.plan-market .job-offers a {
+  text-decoration: underline;
+}
+.plan-market .job-attribution {
+  display: inline-flex;
+  align-items: center;
+  min-width: 116px;
+  min-height: 23px;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}

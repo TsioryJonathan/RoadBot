@@ -30,7 +30,13 @@ export type PlanData = {
   shareToken: string | null;
 };
 
-export default function PlanView({ initial }: { initial: PlanData }) {
+export default function PlanView({
+  initial,
+  market,
+}: {
+  initial: PlanData;
+  market?: React.ReactNode;
+}) {
   const router = useRouter();
   const [plan, setPlan] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -219,6 +225,7 @@ export default function PlanView({ initial }: { initial: PlanData }) {
           <h2 className="h3">Pour aller plus loin</h2>
           <ResourceList items={plan.career.resources} />
         </div>
+        {market ? <div className="plan-market">{market}</div> : null}
       </section>
 
       <p className="help">

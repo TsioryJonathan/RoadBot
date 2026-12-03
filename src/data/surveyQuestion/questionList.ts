@@ -1,7 +1,18 @@
 import { SurveyQuestion } from "@/types/SurveyQuestion.type";
+import { COUNTRIES, OTHER_COUNTRY } from "@/data/countries";
+
+// Asked first: training paths, diplomas and job links depend on the country.
+const country: SurveyQuestion = {
+  id: "country",
+  key: "pays",
+  question: "Dans quel pays vis-tu ?",
+  type: "single",
+  options: [...COUNTRIES.map((c) => c.name), OTHER_COUNTRY],
+};
 
 export const questionList: Record<string, SurveyQuestion[]> = {
   student: [
+    country,
     {
       id: "q1",
       key: "âge",
@@ -145,6 +156,7 @@ export const questionList: Record<string, SurveyQuestion[]> = {
   ],
 
   professional: [
+    country,
     {
       id: "q1",
       key: "âge",

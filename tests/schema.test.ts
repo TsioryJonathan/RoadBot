@@ -50,12 +50,13 @@ test("model links are never trusted: resources come from the curated list", () =
       })),
     },
     "professional",
+    "fr",
   );
   assert.ok(
     out.jobs[0].resources.some((r) => r.href.includes("moncompteformation")),
   );
   assert.ok(
-    resourcesFor("Data & IA", "student")[0].href.includes(
+    resourcesFor("Data & IA", "student", "fr")[0].href.includes(
       "text=Data%20%26%20IA",
     ),
   );

@@ -295,7 +295,7 @@ export default function Survey() {
                       )
                     }
                   >
-                    <kbd aria-hidden="true">{i + 1}</kbd>
+                    {i < 9 && <kbd aria-hidden="true">{i + 1}</kbd>}
                     {option}
                   </button>
                 );

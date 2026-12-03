@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { formatMonths } from "@/data/routes";
+import { countryByCode } from "@/data/countries";
 import { parseMonths } from "@/lib/pacing";
 import { AIError, generateWithFallback } from "@/lib/ai/providers";
 import { ADAPT_PROMPT, EXPLAIN_PROMPT } from "@/lib/ai/prompt";
@@ -69,6 +70,7 @@ export async function POST(request: Request, context: Context) {
   try {
     const context = JSON.stringify({
       job: career.title,
+      ...(countryByCode(career.country) ? { pays: countryByCode(career.country)!.name } : {}),
       step: { t: step.title, d: step.description, dur: step.duration },
       ...(kind === "adapt"
         ? { route: career.steps.map((s) => s.title), note }

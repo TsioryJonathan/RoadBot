@@ -1,5 +1,6 @@
 import { parseMonths } from "@/lib/pacing";
 import { formatMonths } from "@/data/routes";
+import { resourcesFor } from "@/data/countries";
 export type PlanStep = {
   title: string;
   description: string;
@@ -14,6 +15,8 @@ export type CareerSuggestion = {
   why?: string;
   /** A regulated diploma is mandatory. */
   regulated?: boolean;
+  /** Country code chosen in the survey (absent on older analyses). */
+  country?: string;
   description: {
     overview: string;
     missions: string[];
@@ -95,6 +98,9 @@ export function parseSurveyResult(value: unknown): SurveyResult {
         ...(typeof job.regulated === "boolean"
           ? { regulated: job.regulated }
           : {}),
+        ...(typeof job.country === "string" && /^[a-z]{2}$/.test(job.country)
+          ? { country: job.country }
+          : {}),
         duration: job.duration,
         salary: job.salary,
         prerequisites: job.prerequisites,
@@ -119,32 +125,7 @@ export function parseSurveyResult(value: unknown): SurveyResult {
 export const SALARY_NOTE =
   "Le salaire dépend du pays, de la région, du statut et de l’expérience : consulte les fiches officielles.";
 
-/** Curated, verified links: the model never writes URLs. */
-export function resourcesFor(
-  title: string,
-  situation: SurveyInput["situation"],
-) {
-  const q = encodeURIComponent(title.slice(0, 80));
-  return [
-    {
-      name: "Fiche métier Onisep",
-      href: `https://www.onisep.fr/recherche?context=metier&text=${q}`,
-    },
-    {
-      name: "Métiers et débouchés, France Travail",
-      href: "https://candidat.francetravail.fr/metierscope/",
-    },
-    situation === "professional"
-      ? {
-          name: "Financer une formation (CPF)",
-          href: "https://www.moncompteformation.gouv.fr/",
-        }
-      : {
-          name: "S’orienter avec le CIDJ",
-          href: "https://www.cidj.com/s-orienter/metiers",
-        },
-  ];
-}
+export { resourcesFor } from "@/data/countries";
 
 const short = (v: unknown, max: number): v is string =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
@@ -162,6 +143,7 @@ const list = (
 export function fromModel(
   value: unknown,
   situation: SurveyInput["situation"],
+  country: string | null = null,
 ): SurveyResult {
   if (!object(value) || !Array.isArray(value.jobs) || value.jobs.length !== 4)
     throw new Error("Invalid career suggestions");
@@ -213,12 +195,14 @@ export function fromModel(
         responsibilities: [],
         skills: job.skills,
       },
-      resources: resourcesFor(title, situation),
+      resources: resourcesFor(title, situation, country),
       steps,
     };
   });
   // Re-run the canonical validator so stored analyses always share one shape.
-  return parseSurveyResult({ jobs });
+  const result = parseSurveyResult({ jobs });
+  if (country) for (const job of result.jobs) job.country = country;
+  return result;
 }
 
 // ---------------------------------------------------------------------------

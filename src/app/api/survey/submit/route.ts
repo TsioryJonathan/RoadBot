@@ -6,6 +6,7 @@ import { questionList } from "@/data/surveyQuestion/questionList";
 import { fromModel, type SurveyInput } from "@/lib/ai/schema";
 import { AIError, generateWithFallback } from "@/lib/ai/providers";
 import { CAREER_PROMPT } from "@/lib/ai/prompt";
+import { countryByName } from "@/data/countries";
 
 export const maxDuration = 90;
 const pending = new Map<string, Promise<unknown>>();
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
           ? [...new Set(answer)].sort()
           : answer.trim();
     }
+    const country = countryByName(profile["pays"])?.code ?? null;
     const fingerprint = createHash("sha256")
       .update("v2" + JSON.stringify(profile))
       .digest("hex");
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
       const { result } = await generateWithFallback(
         CAREER_PROMPT,
         JSON.stringify(profile),
-        (value) => fromModel(value, body.situation),
+        (value) => fromModel(value, body.situation, country),
         request.signal,
       );
       const analysis = await prisma.surveyAnalysis.upsert({
