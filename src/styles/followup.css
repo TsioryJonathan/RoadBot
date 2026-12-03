@@ -1,0 +1,55 @@
+/* ---------- Step follow-up (ask the AI about one step) ---------- */
+.ask {
+  margin-top: var(--s3);
+}
+.ask > .link {
+  min-height: 44px;
+}
+.ask-panel {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s2);
+  padding: var(--s4);
+  max-width: var(--measure);
+  background: var(--raised);
+  border-radius: var(--radius-sm);
+  animation: ask-in 0.2s ease-out;
+}
+.ask-panel > .btn {
+  justify-self: start;
+  min-height: 44px;
+}
+.ask-form {
+  display: grid;
+  gap: var(--s3);
+}
+.ask-form .btn {
+  justify-self: start;
+  min-height: 44px;
+}
+.ask-form textarea {
+  min-height: 44px;
+  resize: vertical;
+}
+.ask-answer {
+  color: var(--paint-dim);
+  max-width: var(--measure);
+  white-space: pre-line;
+  padding-left: var(--s3);
+  border-left: 2px solid var(--signal);
+}
+.ask :is(button, textarea):focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-panel {
+    animation: none;
+  }
+}

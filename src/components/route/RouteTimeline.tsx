@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { Check, Clock, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Milestone } from "@/lib/pacing";
@@ -18,12 +19,14 @@ export default function RouteTimeline({
   onToggle,
   disabled,
   milestones,
+  renderExtra,
 }: {
   steps: TimelineStep[];
   completed: number[];
   onToggle: (index: number) => void;
   disabled?: boolean;
   milestones?: Milestone[] | null;
+  renderExtra?: (index: number) => ReactNode;
 }) {
   const firstOpen = steps.findIndex((_, i) => !completed.includes(i));
   return (
@@ -76,6 +79,7 @@ export default function RouteTimeline({
                   ))}
                 </ul>
               )}
+              {renderExtra?.(i)}
             </div>
           </li>
         );

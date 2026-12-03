@@ -10,7 +10,7 @@ import {
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { formatMonths } from "@/data/routes";
-import { parseMonths } from "@/lib/pacing";
+import { fmtDay, planProgress } from "@/lib/pacing";
 import type { CareerSuggestion } from "@/lib/ai/schema";
 
 export const metadata = { title: "Mes parcours" };
@@ -22,28 +22,54 @@ export default async function MyRoadmaps() {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  const plans = rows.map((p) => {
-    const career = p.career as unknown as CareerSuggestion;
-    const done = p.completed.filter((i) => i < career.steps.length);
-    const next = career.steps.find((_, i) => !done.includes(i));
-    const remaining = career.steps.reduce(
-      (n, s, i) => (done.includes(i) ? n : n + parseMonths(s.duration)),
-      0,
-    );
+  const now = new Date();
+  const plans = rows.map((row) => {
+    const career = row.career as unknown as CareerSuggestion;
+    const p = planProgress(career.steps, row.completed, row.startedAt, now);
     return {
-      id: p.id,
-      title: p.title,
+      id: row.id,
+      title: row.title,
       career,
-      done: done.length,
+      p,
+      done: p.done.length,
       total: career.steps.length,
-      next,
-      remaining,
+      next: p.nextIndex >= 0 ? career.steps[p.nextIndex] : undefined,
     };
   });
-  const doneSteps = plans.reduce((n, p) => n + p.done, 0);
-  const allSteps = plans.reduce((n, p) => n + p.total, 0);
+  const doneSteps = plans.reduce((n, x) => n + x.done, 0);
+  const allSteps = plans.reduce((n, x) => n + x.total, 0);
+  const totalOverdue = plans.reduce((n, x) => n + x.p.overdue, 0);
   const focus =
-    plans.find((p) => p.next && p.done > 0) ?? plans.find((p) => p.next);
+    plans.find((x) => x.next && x.p.overdue > 0) ??
+    plans
+      .filter((x) => x.next && x.p.nextDue)
+      .sort((a, b) => a.p.nextDue!.getTime() - b.p.nextDue!.getTime())[0] ??
+    plans.find((x) => x.next && x.done > 0) ??
+    plans.find((x) => x.next);
+
+  const upcoming = plans
+    .flatMap((x) =>
+      (x.p.milestones ?? []).flatMap((m, i) =>
+        x.p.done.includes(i)
+          ? []
+          : [
+              {
+                key: `${x.id}-${i}`,
+                id: x.id,
+                plan: x.title,
+                title: m.title,
+                end: m.end,
+                late: m.end < now,
+              },
+            ],
+      ),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.late) - Number(a.late) || a.end.getTime() - b.end.getTime(),
+    )
+    .slice(0, 4);
+  const hasStart = plans.some((x) => x.p.milestones);
 
   return (
     <>
@@ -66,6 +92,9 @@ export default async function MyRoadmaps() {
                 value: `${doneSteps} / ${allSteps}`,
                 label: "étapes franchies",
               },
+              ...(totalOverdue > 0
+                ? [{ value: totalOverdue, label: "en retard" }]
+                : []),
             ]}
           />
         )}
@@ -105,8 +134,41 @@ export default async function MyRoadmaps() {
               <span className="muted">
                 {focus.title} · {focus.next.duration}
               </span>
+              <span
+                className={`focus-status${focus.p.overdue > 0 ? " is-late" : ""}`}
+              >
+                {focus.p.overdue > 0 && focus.p.nextDue
+                  ? `En retard · prévue le ${fmtDay(focus.p.nextDue)}`
+                  : focus.p.nextDue
+                    ? `À terminer d’ici le ${fmtDay(focus.p.nextDue)}`
+                    : "Fixe une date de départ pour voir tes échéances"}
+              </span>
               <ArrowUpRight size={28} aria-hidden />
             </Link>
+          )}
+          {hasStart && upcoming.length > 0 && (
+            <section className="upcoming" aria-labelledby="upcoming-title">
+              <h2 className="h3" id="upcoming-title">
+                À venir
+              </h2>
+              <ul className="upcoming-list">
+                {upcoming.map((u) => (
+                  <li key={u.key}>
+                    <Link
+                      href={`/dashboard/my-roadmaps/${u.id}`}
+                      className={`upcoming-item${u.late ? " is-late" : ""}`}
+                    >
+                      <span className="upcoming-date num">
+                        {fmtDay(u.end)}
+                        {u.late && <b> · En retard</b>}
+                      </span>
+                      <strong>{u.title}</strong>
+                      <span className="muted">{u.plan}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           <ul className="plan-grid">
             {plans.map((p) => (
@@ -129,10 +191,14 @@ export default async function MyRoadmaps() {
                     <span>
                       {p.done} / {p.total} étapes
                     </span>
-                    <span>
-                      {p.next
-                        ? `≈ ${formatMonths(Math.round(p.remaining * 10) / 10)} restants`
-                        : "Terminé"}
+                    <span className={p.p.overdue > 0 ? "is-late" : undefined}>
+                      {!p.next
+                        ? "Terminé"
+                        : p.p.overdue > 0
+                          ? `${p.p.overdue} en retard`
+                          : p.p.nextDue
+                            ? `Prochaine échéance : ${fmtDay(p.p.nextDue)}`
+                            : `≈ ${formatMonths(p.p.remaining)} restants`}
                     </span>
                   </p>
                 </Link>

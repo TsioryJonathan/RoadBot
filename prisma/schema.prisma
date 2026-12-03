@@ -25,6 +25,7 @@ model User {
   accounts      Account[]
   analyses      SurveyAnalysis[]
   plans         SavedPlan[]
+  followUps     FollowUp[]
 
   username        String?
   displayUsername String?
@@ -157,8 +158,20 @@ model SavedPlan {
   title       String
   career      Json
   completed   Int[]    @default([])
+  /// Day the user starts the route; step deadlines derive from it.
+  startedAt   DateTime?
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, sourceId])
+  @@index([userId, createdAt])
+}
+
+/// One row per AI follow-up on a saved step; used for the hourly limit.
+model FollowUp {
+  id        String   @id @default(uuid())
+  userId    String
+  kind      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, createdAt])
 }

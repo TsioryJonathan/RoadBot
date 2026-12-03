@@ -94,3 +94,40 @@ export function download(filename: string, content: string, type: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export type PlanProgress = {
+  done: number[];
+  /** Index of the first open step, or -1 when the route is finished. */
+  nextIndex: number;
+  /** Months left across open steps. */
+  remaining: number;
+  /** Deadline of the next open step, when a start date is set. */
+  nextDue: Date | null;
+  /** Open steps whose deadline has passed. */
+  overdue: number;
+  milestones: Milestone[] | null;
+};
+
+/** One source of truth for progress and deadlines (dashboard, plan page, digest). */
+export function planProgress(
+  steps: { title: string; duration: string }[],
+  completed: number[],
+  startedAt: Date | null,
+  now = new Date(),
+): PlanProgress {
+  const done = completed.filter((i) => i >= 0 && i < steps.length);
+  const months = steps.map((s) => ({ title: s.title, months: parseMonths(s.duration) }));
+  const nextIndex = steps.findIndex((_, i) => !done.includes(i));
+  const remaining = months.reduce((n, s, i) => (done.includes(i) ? n : n + s.months), 0);
+  const milestones = startedAt ? schedule(months, startedAt) : null;
+  return {
+    done,
+    nextIndex,
+    remaining: Math.round(remaining * 10) / 10,
+    nextDue: milestones && nextIndex >= 0 ? milestones[nextIndex].end : null,
+    overdue: milestones
+      ? milestones.filter((m, i) => !done.includes(i) && m.end < now).length
+      : 0,
+    milestones,
+  };
+}

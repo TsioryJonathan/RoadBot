@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { CareerSuggestion } from "@/lib/ai/schema";
-import { parseMonths } from "@/lib/pacing";
+import type { CareerSuggestion, PlanStep } from "@/lib/ai/schema";
+import { parseMonths, schedule } from "@/lib/pacing";
 import {
   BulletList,
   Button,
@@ -17,13 +17,15 @@ import {
 import RouteMap from "@/components/route/RouteMap";
 import RouteTimeline from "@/components/route/RouteTimeline";
 import ProgressRing from "@/components/route/ProgressRing";
-import RouteTools, { usePacing } from "@/components/route/RouteTools";
+import RouteTools from "@/components/route/RouteTools";
+import StepAsk from "@/components/dashboard/StepAsk";
 
 export type PlanData = {
   id: string;
   title: string;
   career: CareerSuggestion;
   completed: number[];
+  startedAt: string;
 };
 
 export default function PlanView({ initial }: { initial: PlanData }) {
@@ -35,7 +37,54 @@ export default function PlanView({ initial }: { initial: PlanData }) {
     ...s,
     months: parseMonths(s.duration),
   }));
-  const { start, setStart, milestones } = usePacing(plan.id, steps);
+  const start = plan.startedAt;
+  const milestones = start
+    ? schedule(steps, new Date(`${start}T12:00:00`))
+    : null;
+
+  async function setStart(v: string) {
+    const previous = plan.startedAt;
+    setPlan((p) => ({ ...p, startedAt: v }));
+    try {
+      const r = await fetch(`/api/plans/${plan.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ startedAt: v || null }),
+      });
+      if (!r.ok) throw new Error();
+    } catch {
+      setPlan((p) => ({ ...p, startedAt: previous }));
+      toast.error("Ta date n’a pas été enregistrée. Réessaie.");
+    }
+  }
+
+  function updateStep(i: number, step: PlanStep) {
+    setPlan((p) => ({
+      ...p,
+      career: {
+        ...p.career,
+        steps: p.career.steps.map((s, j) => (j === i ? step : s)),
+      },
+    }));
+  }
+
+  // One-time migration of the old device-only start date.
+  useEffect(() => {
+    if (initial.startedAt) return;
+    const key = `rb:start:${initial.id}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const v: unknown = JSON.parse(raw);
+      if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        void setStart(v);
+      }
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const done = plan.completed.filter((i) => i < steps.length);
   const remaining = steps.reduce(
     (n, s, i) => (done.includes(i) ? n : n + s.months),
@@ -109,6 +158,14 @@ export default function PlanView({ initial }: { initial: PlanData }) {
           onToggle={toggle}
           disabled={saving}
           milestones={milestones}
+          renderExtra={(i) => (
+            <StepAsk
+              planId={plan.id}
+              index={i}
+              step={plan.career.steps[i]}
+              onStep={(s) => updateStep(i, s)}
+            />
+          )}
         />
         <aside className="route-aside" aria-label="Ta progression">
           <ProgressRing done={done.length} total={steps.length} />
@@ -128,7 +185,7 @@ export default function PlanView({ initial }: { initial: PlanData }) {
             share={false}
           />
           <p className="help">
-            Ton rythme et ta date de début restent sur cet appareil.
+            Ta date de début est enregistrée sur ton compte.
           </p>
         </aside>
       </div>

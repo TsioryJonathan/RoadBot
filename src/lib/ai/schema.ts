@@ -1,6 +1,12 @@
 import { parseMonths } from "@/lib/pacing";
 import { formatMonths } from "@/data/routes";
-export type PlanStep = { title: string; description: string; duration: string };
+export type PlanStep = {
+  title: string;
+  description: string;
+  duration: string;
+  /** Cached AI explanation (follow-up), cleared when the step is adapted. */
+  explain?: string;
+};
 export type CareerSuggestion = {
   id: string;
   title: string;
@@ -213,4 +219,32 @@ export function fromModel(
   });
   // Re-run the canonical validator so stored analyses always share one shape.
   return parseSurveyResult({ jobs });
+}
+
+// ---------------------------------------------------------------------------
+// Follow-ups on one saved step.
+// ---------------------------------------------------------------------------
+
+export type FollowUpKind = "explain" | "adapt";
+
+/** {"a": "..."} → explanation text. */
+export function parseExplain(value: unknown): string {
+  if (!object(value) || !short(value.a, 900)) throw new Error("Invalid answer");
+  return value.a.trim();
+}
+
+/** {"t","d","dur"} → replacement step (same limits as generated steps). */
+export function parseAdaptedStep(value: unknown): PlanStep {
+  if (
+    !object(value) ||
+    !short(value.t, 160) ||
+    !short(value.d, 500) ||
+    !short(value.dur, 40)
+  )
+    throw new Error("Invalid step");
+  return {
+    title: value.t.trim(),
+    description: value.d.trim(),
+    duration: value.dur.trim(),
+  };
 }

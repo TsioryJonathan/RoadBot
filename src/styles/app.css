@@ -440,6 +440,53 @@
   right: var(--s5);
   top: var(--s5);
 }
+.focus-status {
+  margin-top: var(--s1);
+  font-weight: 600;
+}
+.focus-status.is-late {
+  justify-self: start;
+  padding: var(--s1) var(--s2);
+  border: 2px solid var(--signal-ink);
+  border-radius: var(--radius);
+}
+.upcoming {
+  display: grid;
+  gap: var(--s3);
+}
+.upcoming-list {
+  display: grid;
+  gap: var(--s2);
+}
+.upcoming-item {
+  display: grid;
+  gap: var(--s1);
+  min-height: 44px;
+  padding: var(--s3) var(--s4);
+  background: var(--tar);
+  border-radius: var(--radius);
+  transition: background-color var(--t);
+}
+.upcoming-item:hover {
+  background: var(--kerb);
+}
+.upcoming-item:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.upcoming-date {
+  font-size: var(--fs-small);
+  color: var(--paint-dim);
+}
+.upcoming-item.is-late .upcoming-date,
+.plan-foot .is-late {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .upcoming-item {
+    transition: none;
+  }
+}
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
