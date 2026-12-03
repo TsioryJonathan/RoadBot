@@ -69,6 +69,7 @@ export default function RouteTools({
     <div className="tools">
       <Field label="Je commence le">
         <input
+          id="depart"
           type="date"
           value={start}
           onChange={(e) => setStart(e.target.value)}

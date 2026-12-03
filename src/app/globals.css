@@ -6,6 +6,7 @@
 @import "../styles/followup.css";
 @import "../styles/compare.css";
 @import "../styles/share.css";
+@import "../styles/tabbar.css";
 
 @theme inline {
   --font-sans: var(--font-satoshi), system-ui, sans-serif;

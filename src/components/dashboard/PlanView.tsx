@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { CareerSuggestion, PlanStep } from "@/lib/ai/schema";
-import { parseMonths, schedule } from "@/lib/pacing";
+import { fmtDay, parseMonths, schedule } from "@/lib/pacing";
 import {
   BulletList,
   Button,
   ChipList,
   Notice,
   PageHeader,
+  ProgressBar,
   ResourceList,
   StatRow,
 } from "@/components/ui";
@@ -99,6 +100,9 @@ export default function PlanView({
     0,
   );
   const finished = done.length === steps.length;
+  const nextIndex = steps.findIndex((_, i) => !done.includes(i));
+  const nextDue = milestones && nextIndex >= 0 ? milestones[nextIndex].end : null;
+  const late = nextDue ? nextDue < new Date() : false;
 
   async function toggle(index: number) {
     if (saving) return;
@@ -149,6 +153,28 @@ export default function PlanView({
           title={plan.title}
           lead={plan.career.description.overview}
         >
+          {/* Compact progress for small screens, where the side panel moves below the steps. */}
+          <div className="plan-glance" aria-label="Ta progression">
+            <ProgressBar
+              value={done.length}
+              max={steps.length}
+              label={`${done.length} étapes terminées sur ${steps.length}`}
+            />
+            <p className="num">
+              <strong>
+                {done.length} / {steps.length} étapes
+              </strong>
+              {nextIndex >= 0 &&
+                (nextDue ? (
+                  <span className={late ? "is-late" : undefined}>
+                    {late ? "En retard · " : "Prochaine échéance : "}
+                    {fmtDay(nextDue)}
+                  </span>
+                ) : (
+                  <a href="#depart">Fixer ma date de départ</a>
+                ))}
+            </p>
+          </div>
           {finished && (
             <Notice tone="success">
               Toutes les étapes sont terminées. Prends le temps de mesurer le

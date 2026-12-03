@@ -1204,7 +1204,7 @@
     gap: 0;
   }
   .route-map {
-    height: 340px;
+    height: 240px;
   }
 }
 
@@ -1212,4 +1212,46 @@
   display: flex;
   justify-content: flex-end;
   margin-top: -8px;
+}
+
+/* ---------- Plan page: compact progress on small screens ---------- */
+.plan-glance {
+  display: none;
+}
+@media (max-width: 960px) {
+  .plan-glance {
+    display: grid;
+    gap: var(--s2);
+    max-width: 32rem;
+  }
+  .plan-glance p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s1) var(--s4);
+    font-size: var(--fs-small);
+    color: var(--paint-dim);
+  }
+  .plan-glance strong {
+    color: var(--paint);
+  }
+  .plan-glance .is-late {
+    color: var(--danger);
+  }
+  .plan-glance a {
+    color: var(--signal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Steps first; the tools panel follows them and drops the duplicate ring and count. */
+  .plan-page .route-aside {
+    order: 1;
+  }
+  .plan-page .route-aside > .progress-ring,
+  .plan-page .route-aside > .stats {
+    display: none;
+  }
+}
+#depart {
+  scroll-margin-top: var(--s9);
 }
