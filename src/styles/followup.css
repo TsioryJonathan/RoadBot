@@ -35,8 +35,9 @@
   color: var(--paint-dim);
   max-width: var(--measure);
   white-space: pre-line;
-  padding-left: var(--s3);
-  border-left: 2px solid var(--signal);
+  padding: var(--s3) var(--s4);
+  background: var(--tar);
+  border-radius: var(--radius-sm);
 }
 .ask :is(button, textarea):focus-visible {
   outline: 3px solid var(--signal);
