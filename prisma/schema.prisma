@@ -30,7 +30,12 @@ model User {
   username        String?
   displayUsername String?
 
+  /// Weekly progress email: opt-out flag and last send (also the claim for idempotent runs).
+  digestOptOut    Boolean   @default(false)
+  digestSentAt    DateTime?
+
   @@unique([email])
+  @@index([digestSentAt])
   @@map("user")
   @@unique([username])
 }

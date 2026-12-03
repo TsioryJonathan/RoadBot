@@ -20,6 +20,8 @@ npm run dev
 
 **E-mails et comptes.** Les e-mails (réinitialisation du mot de passe, confirmation d’adresse) passent par [Resend](https://resend.com) : renseigner `RESEND_API_KEY` et `EMAIL_FROM` avec un domaine vérifié chez Resend. Dès que l’envoi est configuré, la confirmation d’adresse devient obligatoire : un compte non confirmé reçoit un nouveau lien à la connexion. Sans configuration, la confirmation n’est pas exigée et, en développement, les liens s’affichent dans la console du serveur. Les liens de réinitialisation expirent après une heure et déconnectent les autres sessions ; les liens de confirmation, après 24 heures. Google apparaît uniquement si `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` sont définis (URI de redirection : `<site>/api/auth/callback/google`).
 
+**Récap hebdomadaire.** Un planificateur appelle `GET /api/digest/run` une fois par jour avec l’en-tête `Authorization: Bearer $CRON_SECRET` (au moins 16 caractères). Sur Vercel, `vercel.json` déclare la planification `weekly-digest` (7 h UTC) et envoie cet en-tête automatiquement. Ailleurs, n’importe quel cron convient, par exemple `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/digest/run`. Chaque exécution traite au plus `DIGEST_BATCH` personnes (90 par défaut, sous la limite gratuite de Resend de 100 e-mails par jour). Elle ne retient que celles dont le dernier récap date de plus de 6,5 jours : chacun reçoit donc un e-mail par semaine et les envois se répartissent sur les jours. Chaque personne est réservée en base avant l’envoi, ce qui évite les doublons si deux exécutions se chevauchent ; en cas d’échec, la réservation est annulée et l’envoi est retenté le lendemain. Sans `RESEND_API_KEY`, rien n’est envoyé.
+
 ## Providers IA et rotation
 
 Configuration recommandée : services gratuits en premier, DeepSeek en dernier recours.
@@ -74,6 +76,7 @@ Les parcours appartiennent à leur compte ; les API vérifient la session et la 
 - **Questions à l’IA sur une étape** : « Explique-moi cette étape » (réponse mise en cache sur l’étape, gratuite ensuite) ou « Adapter l’étape » à une contrainte personnelle. Seule cette étape est régénérée et la durée totale est recalculée. Limite : 20 questions par heure et par compte.
 - **Comparer** (`/dashboard/compare`) : deux parcours enregistrés côte à côte (durée, étapes, progression, diplôme réglementé, compétences, prérequis).
 - **Partage en lecture seule** (`/partage/[jeton]`) : lien non devinable (128 bits), révocable à tout moment, non indexé. Le lien montre les étapes et la progression, jamais la date de départ, les questions à l’IA ni le compte.
+- **Récap hebdomadaire par e-mail** : chaque utilisateur confirmé ayant une étape ouverte reçoit une fois par semaine sa prochaine étape, ses échéances et ses retards (trois parcours au plus). Désabonnement en un clic (lien signé, en-têtes `List-Unsubscribe` RFC 8058), réabonnement possible depuis la même page.
 - **SEO** : métadonnées par page, Open Graph dynamique par parcours, `sitemap.xml`, `robots.txt`, manifeste, JSON-LD (WebSite, FAQPage, HowTo, BreadcrumbList), pages privées en `noindex`. Définir `NEXT_PUBLIC_SITE_URL` en production.
 
 ## Interface et performance

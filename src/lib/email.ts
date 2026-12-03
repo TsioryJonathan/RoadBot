@@ -3,29 +3,7 @@ import "server-only";
 export const emailEnabled = () =>
   Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** Minimal branded layout: one message, one button, plain-text fallback. */
-export function actionEmail(opts: {
-  title: string;
-  intro: string;
-  action: string;
-  url: string;
-  outro: string;
-}) {
-  const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f4f2ec;font-family:system-ui,sans-serif;color:#16181d">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:16px;padding:32px">
-<tr><td style="font-weight:700;font-size:18px;padding-bottom:24px">RoadBot</td></tr>
-<tr><td style="font-size:22px;font-weight:700;padding-bottom:16px">${escape(opts.title)}</td></tr>
-<tr><td style="font-size:16px;line-height:1.5;padding-bottom:24px">${escape(opts.intro)}</td></tr>
-<tr><td style="padding-bottom:24px"><a href="${escape(opts.url)}" style="display:inline-block;background:#f5c518;color:#16181d;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:999px">${escape(opts.action)}</a></td></tr>
-<tr><td style="font-size:14px;line-height:1.5;color:#5b5f68">${escape(opts.outro)}<br><br>Lien direct : <a href="${escape(opts.url)}" style="color:#5b5f68;word-break:break-all">${escape(opts.url)}</a></td></tr>
-</table></td></tr></table></body></html>`;
-  const text = `${opts.title}\n\n${opts.intro}\n\n${opts.action} : ${opts.url}\n\n${opts.outro}`;
-  return { html, text };
-}
+export { actionEmail } from "@/lib/email-templates";
 
 /**
  * Send through Resend's REST API. Without configuration, development prints the
@@ -36,6 +14,7 @@ export async function sendEmail(msg: {
   subject: string;
   html: string;
   text: string;
+  headers?: Record<string, string>;
 }) {
   if (!emailEnabled()) {
     if (process.env.NODE_ENV !== "production")
@@ -55,6 +34,7 @@ export async function sendEmail(msg: {
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
+      ...(msg.headers ? { headers: msg.headers } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   });

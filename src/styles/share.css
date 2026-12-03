@@ -40,3 +40,8 @@
   flex-wrap: wrap;
   gap: var(--s4);
 }
+
+.page-narrow {
+  max-width: 720px;
+  padding-block: 64px;
+}
